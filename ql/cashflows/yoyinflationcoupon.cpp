@@ -176,11 +176,13 @@ namespace QuantLib {
             Date paymentDate = calendar.adjust(end, paymentAdjustment_);
             if (i==0 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)) {
                 BusinessDayConvention bdc = schedule_.businessDayConvention();
-                refStart = schedule_.calendar().adjust(end - schedule_.tenor(), bdc);
+                refStart =
+                    detail::advanceByTenor(schedule_.calendar(), end, -schedule_.tenor(), bdc);
             }
             if (i==n-1 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)) {
                 BusinessDayConvention bdc = schedule_.businessDayConvention();
-                refEnd = schedule_.calendar().adjust(start + schedule_.tenor(), bdc);
+                refEnd =
+                    detail::advanceByTenor(schedule_.calendar(), start, schedule_.tenor(), bdc);
             }
             if (detail::get(gearings_, i, 1.0) == 0.0) { // fixed coupon
                 leg.push_back(ext::make_shared<FixedRateCoupon>(

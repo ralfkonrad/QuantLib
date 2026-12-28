@@ -182,8 +182,11 @@ namespace QuantLib {
         }
 
 
-        // calendar needed for endOfMonth adjustment
-        Calendar nullCalendar = NullCalendar();
+        // Business days must be counted on the actual calendar.  With any
+        // other unit, holidays are included and dates are adjusted later;
+        // the calendar is only needed for endOfMonth adjustment.
+        const Calendar stepCalendar =
+            tenor.units() == BusinessDays ? calendar_ : Calendar(NullCalendar());
         Integer periods = 1;
         Date seed, exitDate;
         switch (*rule_) {
@@ -205,8 +208,8 @@ namespace QuantLib {
             seed = terminationDate;
             if (nextToLastDate_ != Date()) {
                 dates_.push_back(nextToLastDate_);
-                Date temp = nullCalendar.advance(seed,
-                    -periods*(*tenor_), convention, *endOfMonth_);
+                Date temp =
+                    stepCalendar.advance(seed, -periods * (*tenor_), convention, *endOfMonth_);
                 isRegular_.push_back(temp == nextToLastDate_);
                 seed = nextToLastDate_;
             }
@@ -216,15 +219,15 @@ namespace QuantLib {
                 exitDate = firstDate_;
 
             for (;;) {
-                Date temp = nullCalendar.advance(seed,
-                    -periods*(*tenor_), convention, *endOfMonth_);
+                Date temp =
+                    stepCalendar.advance(seed, -periods * (*tenor_), convention, *endOfMonth_);
                 if (temp < exitDate) {
                     if (firstDate_ != Date() &&
                         (calendar_.adjust(dates_.back(),convention)!=
                          calendar_.adjust(firstDate_,convention))) {
                         dates_.push_back(firstDate_);
                         isRegular_.push_back(
-                            nullCalendar.advance(dates_[dates_.size()-2],
+                            stepCalendar.advance(dates_[dates_.size()-2],
                                 -1*(*tenor_), convention, *endOfMonth_) ==
                             firstDate_);
                     }
@@ -245,7 +248,7 @@ namespace QuantLib {
                 calendar_.adjust(effectiveDate,convention)) {
                 dates_.push_back(effectiveDate);
                 isRegular_.push_back(
-                    nullCalendar.advance(dates_[dates_.size()-2],
+                    stepCalendar.advance(dates_[dates_.size()-2],
                         -1*(*tenor_), convention, *endOfMonth_) ==
                     effectiveDate);
             }
@@ -281,8 +284,8 @@ namespace QuantLib {
 
             if (firstDate_!=Date()) {
                 dates_.push_back(firstDate_);
-                Date temp = nullCalendar.advance(seed, periods*(*tenor_),
-                                                 convention, *endOfMonth_);
+                Date temp =
+                    stepCalendar.advance(seed, periods * (*tenor_), convention, *endOfMonth_);
                 if (temp!=firstDate_)
                     isRegular_.push_back(false);
                 else
@@ -313,15 +316,15 @@ namespace QuantLib {
             if (nextToLastDate_ != Date())
                 exitDate = nextToLastDate_;
             for (;;) {
-                Date temp = nullCalendar.advance(seed, periods*(*tenor_),
-                                                 convention, *endOfMonth_);
+                Date temp =
+                    stepCalendar.advance(seed, periods * (*tenor_), convention, *endOfMonth_);
                 if (temp > exitDate) {
                     if (nextToLastDate_ != Date() &&
                         (calendar_.adjust(dates_.back(),convention)!=
                          calendar_.adjust(nextToLastDate_,convention))) {
                         dates_.push_back(nextToLastDate_);
                         isRegular_.push_back(
-                            nullCalendar.advance(dates_[dates_.size()-2],
+                            stepCalendar.advance(dates_[dates_.size()-2],
                                 1*(*tenor_), convention, *endOfMonth_) ==
                             nextToLastDate_);
                     }
@@ -637,7 +640,9 @@ namespace QuantLib {
         Calendar calendar = calendar_;
         // if no calendar was set...
         if (calendar.empty()) {
-            // ...we use a null one.
+            // ...we use a null one, unless we need to know the holidays.
+            QL_REQUIRE(tenor_->units() != BusinessDays || tenor_->length() == 0,
+                       "a tenor in business days needs a calendar");
             calendar = NullCalendar();
         }
 
@@ -665,6 +670,18 @@ namespace QuantLib {
 
     bool allowsEndOfMonth(const Period& tenor) {
         return (tenor.units() == Months || tenor.units() == Years) && tenor >= 1 * Months;
+    }
+
+    namespace detail {
+
+        Date advanceByTenor(const Calendar& calendar,
+                            const Date& d,
+                            const Period& tenor,
+                            BusinessDayConvention convention) {
+            return tenor.units() == BusinessDays ? calendar.advance(d, tenor, convention) :
+                                                   calendar.adjust(d + tenor, convention);
+        }
+
     }
 
 }

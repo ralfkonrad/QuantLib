@@ -178,6 +178,21 @@ namespace QuantLib {
     //! returns true for (non-zero) tenor with unit Months or Years
     bool allowsEndOfMonth(const Period& tenor);
 
+    namespace detail {
+
+        /* Moves the given date by the tenor of a schedule, or by its
+           opposite, to get the start or end of a full period.  This is
+           the same as calendar.advance(d, tenor, convention) except for
+           the legacy Days, which are calendar days for a schedule but
+           business days for a calendar.
+        */
+        Date advanceByTenor(const Calendar& calendar,
+                            const Date& d,
+                            const Period& tenor,
+                            BusinessDayConvention convention);
+
+    }
+
     // inline definitions
 
     inline const Date& Schedule::date(Size i) const {

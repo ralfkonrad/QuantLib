@@ -229,12 +229,12 @@ namespace QuantLib {
             paymentDate = calendar.adjust(end, paymentAdjustment_);
             if (i == 0 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)
                 && schedule_.hasTenor())
-                refStart = calendar.adjust(end - schedule_.tenor(),
-                                           paymentAdjustment_);
+                refStart =
+                    detail::advanceByTenor(calendar, end, -schedule_.tenor(), paymentAdjustment_);
             if (i == n-1 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)
                 && schedule_.hasTenor())
-                refEnd = calendar.adjust(start + schedule_.tenor(),
-                                         paymentAdjustment_);
+                refEnd =
+                    detail::advanceByTenor(calendar, start, schedule_.tenor(), paymentAdjustment_);
 
             cashflows.push_back(ext::shared_ptr<CashFlow>(new
                 AverageBMACoupon(paymentDate,

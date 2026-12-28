@@ -622,11 +622,11 @@ const std::optional<Integer>& roundingPrecision)
             
             // determine refStart and refEnd
             if (i == 0 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1))
-                refStart = calendar.adjust(end - schedule_.tenor(),
-                                           paymentAdjustment_);
+                refStart =
+                    detail::advanceByTenor(calendar, end, -schedule_.tenor(), paymentAdjustment_);
             if (i == n-1 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1))
-                refEnd = calendar.adjust(start + schedule_.tenor(),
-                                         paymentAdjustment_);
+                refEnd =
+                    detail::advanceByTenor(calendar, start, schedule_.tenor(), paymentAdjustment_);
 
             // Determine the rate computation start and end date as
             // - the coupon start and end date, if in arrears, and
@@ -648,7 +648,8 @@ const std::optional<Integer>& roundingPrecision)
                     // otherwise we construct the previous period
                     rateComputationEndDate = start;
                     if (schedule_.hasTenor() && schedule_.tenor() != 0 * Days)
-                        rateComputationStartDate = calendar.adjust(start - schedule_.tenor(), Preceding);
+                        rateComputationStartDate =
+                            detail::advanceByTenor(calendar, start, -schedule_.tenor(), Preceding);
                     else
                         rateComputationStartDate = calendar.adjust(start - (end - start), Preceding);
                 }

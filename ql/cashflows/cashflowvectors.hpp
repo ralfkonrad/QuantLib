@@ -118,11 +118,11 @@ namespace QuantLib {
                 isZero ? lastPaymentDate : paymentCalendar.advance(end, paymentLag, Days, paymentAdj);
             if (i==0   && (schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i+1))) {
                 BusinessDayConvention bdc = schedule.businessDayConvention();
-                refStart = calendar.adjust(end - schedule.tenor(), bdc);
+                refStart = detail::advanceByTenor(calendar, end, -schedule.tenor(), bdc);
             }
             if (i==n-1 && (schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i+1))) {
                 BusinessDayConvention bdc = schedule.businessDayConvention();
-                refEnd = calendar.adjust(start + schedule.tenor(), bdc);
+                refEnd = detail::advanceByTenor(calendar, start, schedule.tenor(), bdc);
             }
             if (exCouponPeriod != Period()) {
                 if (exCouponCalendar.empty()) {
@@ -273,11 +273,11 @@ namespace QuantLib {
             paymentDate = calendar.adjust(end, paymentAdj);
             if (i==0 && (schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i+1))) {
                 BusinessDayConvention bdc = schedule.businessDayConvention();
-                refStart = calendar.adjust(end - schedule.tenor(), bdc);
+                refStart = detail::advanceByTenor(calendar, end, -schedule.tenor(), bdc);
             }
             if (i==n-1 && (schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i+1))) {
                 BusinessDayConvention bdc = schedule.businessDayConvention();
-                refEnd = calendar.adjust(start + schedule.tenor(), bdc);
+                refEnd = detail::advanceByTenor(calendar, start, schedule.tenor(), bdc);
             }
             if (detail::get(gearings, i, 1.0) == 0.0) { // fixed coupon
                 leg.push_back(ext::shared_ptr<CashFlow>(new

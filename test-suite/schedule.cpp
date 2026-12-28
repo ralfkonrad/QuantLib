@@ -1396,6 +1396,93 @@ BOOST_AUTO_TEST_CASE(testBackwardRegularFirstPeriodWithFirstDate) {
         "Period ending at off-grid nextToLastDate should be irregular");
 }
 
+BOOST_AUTO_TEST_CASE(testBusinessDaysTenor) {
+    BOOST_TEST_MESSAGE("Testing schedules with a tenor in business days...");
+
+    const auto makeSchedule = [](const Date& from, const Date& to, const Period& tenor) {
+        return MakeSchedule().from(from).to(to).withTenor(tenor).withCalendar(TARGET());
+    };
+
+    // Counting five calendar days instead would give January 10th.
+    const std::vector<Date> fridays = {{5, January, 2024},
+                                       {12, January, 2024},
+                                       {19, January, 2024},
+                                       {26, January, 2024},
+                                       {2, February, 2024}};
+    check_dates(makeSchedule(fridays.front(), fridays.back(), 5 * BusinessDays).forwards(),
+                fridays);
+    check_dates(makeSchedule(fridays.front(), fridays.back(), 5 * BusinessDays).backwards(),
+                fridays);
+
+    // Good Friday and Easter Monday
+    const std::vector<Date> aroundEaster = {
+        {21, March, 2024}, {28, March, 2024}, {8, April, 2024}, {15, April, 2024}};
+    check_dates(
+        makeSchedule(aroundEaster.front(), aroundEaster.back(), 5 * BusinessDays).forwards(),
+        aroundEaster);
+    check_dates(
+        makeSchedule(aroundEaster.front(), aroundEaster.back(), 5 * BusinessDays).backwards(),
+        aroundEaster);
+
+    // one business day is the same as a daily frequency
+    const Schedule daily = MakeSchedule()
+                               .from(Date(21, March, 2024))
+                               .to(Date(15, April, 2024))
+                               .withFrequency(Daily)
+                               .withCalendar(TARGET());
+    check_dates(makeSchedule(Date(21, March, 2024), Date(15, April, 2024), 1 * BusinessDays),
+                daily.dates());
+}
+
+BOOST_AUTO_TEST_CASE(testCalendarDaysTenor) {
+    BOOST_TEST_MESSAGE("Testing schedules with a tenor in calendar days...");
+
+    const Schedule s = MakeSchedule()
+                           .from(Date(5, January, 2024))
+                           .to(Date(20, January, 2024))
+                           .withTenor(5 * CalendarDays)
+                           .withCalendar(TARGET())
+                           .withTerminationDateConvention(Unadjusted)
+                           .forwards();
+    // January 20th is a Saturday
+    check_dates(s, {Date(5, January, 2024), Date(10, January, 2024), Date(15, January, 2024),
+                    Date(20, January, 2024)});
+}
+
+BOOST_AUTO_TEST_CASE(testBusinessDaysTenorWithoutCalendar) {
+    BOOST_TEST_MESSAGE("Testing that a tenor in business days needs a calendar...");
+
+    const MakeSchedule s = MakeSchedule()
+                               .from(Date(5, January, 2024))
+                               .to(Date(2, February, 2024))
+                               .withTenor(5 * BusinessDays);
+    BOOST_CHECK_EXCEPTION((void)Schedule(s), Error, ExpectedErrorMessage("needs a calendar"));
+}
+
+// Days is deprecated, but must keep working until it is removed.  The
+// case below can be removed together with it.
+QL_DEPRECATED_DISABLE_WARNING
+
+BOOST_AUTO_TEST_CASE(testLegacyDaysTenor) {
+    BOOST_TEST_MESSAGE("Testing that legacy days are still calendar days in schedules...");
+
+    const auto makeSchedule = [](const Period& tenor) {
+        return MakeSchedule()
+            .from(Date(5, January, 2024))
+            .to(Date(2, February, 2024))
+            .withTenor(tenor)
+            .withCalendar(TARGET());
+    };
+    for (Integer n = 1; n < 10; ++n) {
+        check_dates(makeSchedule(n * Days).forwards(),
+                    Schedule(makeSchedule(n * CalendarDays).forwards()).dates());
+        check_dates(makeSchedule(n * Days).backwards(),
+                    Schedule(makeSchedule(n * CalendarDays).backwards()).dates());
+    }
+}
+
+QL_DEPRECATED_ENABLE_WARNING
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -381,7 +381,7 @@ BOOST_AUTO_TEST_CASE(testBpsWithExCouponPeriod) {
                             calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
     const auto makeBond = [&](Rate rate) {
         return FixedRateBond(0, 100.0, schedule, {rate}, dayCounter, Unadjusted, 100.0, Date(),
-                             calendar, Period(7, Days), calendar, Unadjusted);
+                             calendar, Period(7, CalendarDays), calendar, Unadjusted);
     };
     const Rate couponRate = 0.06;
     const Rate yieldRate = 0.05;
@@ -481,7 +481,7 @@ BOOST_AUTO_TEST_CASE(testImpliedFixedRateWithSimpleCoupons) {
     Calendar calendar = TARGET();
     auto curve = ext::make_shared<FlatForward>(today, 0.03, Actual365Fixed());
     Schedule schedule = MakeSchedule()
-                            .from(calendar.advance(today, 2, Days))
+                            .from(calendar.advance(today, 2, BusinessDays))
                             .to(calendar.advance(today, 5 * Years))
                             .withFrequency(Semiannual)
                             .withCalendar(calendar);
@@ -514,7 +514,7 @@ BOOST_AUTO_TEST_CASE(testImpliedFixedRateWithCompoundedCoupons) {
     // semiannual coupons with an annually compounded rate, so that
     // compounding makes a visible difference
     Schedule schedule = MakeSchedule()
-                            .from(calendar.advance(today, 1, Days))
+                            .from(calendar.advance(today, 1, BusinessDays))
                             .to(calendar.advance(today, 3 * Years))
                             .withFrequency(Semiannual)
                             .withCalendar(calendar);
@@ -528,7 +528,7 @@ BOOST_AUTO_TEST_CASE(testImpliedFixedRateWithCompoundedCoupons) {
     Leg leg = makeLeg(legRate);
     BOOST_REQUIRE_EQUAL(leg.size(), 7U);
 
-    Date npvDate = calendar.advance(today, 1, Days);
+    Date npvDate = calendar.advance(today, 1, BusinessDays);
     for (bool include : {false, true}) {
         // round trip: with no target, the leg's own rate is recovered
         Rate rate = CashFlows::impliedFixedRate(leg, *curve, include, today, npvDate);
@@ -563,7 +563,7 @@ BOOST_AUTO_TEST_CASE(testImpliedFixedRateRequiresFixedCoupons) {
     Calendar calendar = TARGET();
     Handle<YieldTermStructure> curve(ext::make_shared<FlatForward>(today, 0.03, Actual365Fixed()));
     Schedule schedule = MakeSchedule()
-                            .from(calendar.advance(today, 2, Days))
+                            .from(calendar.advance(today, 2, BusinessDays))
                             .to(calendar.advance(today, 2 * Years))
                             .withFrequency(Semiannual)
                             .withCalendar(calendar);
@@ -834,7 +834,7 @@ BOOST_AUTO_TEST_CASE(testExCouponDates) {
     Leg l5 = FixedRateLeg(schedule)
                  .withNotionals(100.0)
                  .withCouponRates(0.03, Actual360())
-                 .withExCouponPeriod(Period(2, Days), NullCalendar(), Unadjusted, false);
+                 .withExCouponPeriod(Period(2, CalendarDays), NullCalendar(), Unadjusted, false);
     for (auto& i : l5) {
         ext::shared_ptr<Coupon> c = coupon_cast(i);
         Date expected = c->accrualEndDate() - 2;
@@ -846,7 +846,7 @@ BOOST_AUTO_TEST_CASE(testExCouponDates) {
 
     Leg l6 = IborLeg(schedule, index)
                  .withNotionals(100.0)
-                 .withExCouponPeriod(Period(2, Days), NullCalendar(), Unadjusted, false);
+                 .withExCouponPeriod(Period(2, CalendarDays), NullCalendar(), Unadjusted, false);
     for (auto& i : l6) {
         ext::shared_ptr<Coupon> c = coupon_cast(i);
         Date expected = c->accrualEndDate() - 2;
@@ -860,10 +860,10 @@ BOOST_AUTO_TEST_CASE(testExCouponDates) {
     Leg l7 = FixedRateLeg(schedule)
                  .withNotionals(100.0)
                  .withCouponRates(0.03, Actual360())
-                 .withExCouponPeriod(Period(2, Days), TARGET(), Preceding, false);
+                 .withExCouponPeriod(Period(2, BusinessDays), TARGET(), Preceding, false);
     for (auto& i : l7) {
         ext::shared_ptr<Coupon> c = coupon_cast(i);
-        Date expected = TARGET().advance(c->accrualEndDate(), -2, Days);
+        Date expected = TARGET().advance(c->accrualEndDate(), -2, BusinessDays);
         if (c->exCouponDate() != expected) {
             BOOST_ERROR("ex-coupon date = " << c->exCouponDate() << " (" << expected
                                             << " expected)");
@@ -872,10 +872,10 @@ BOOST_AUTO_TEST_CASE(testExCouponDates) {
 
     Leg l8 = IborLeg(schedule, index)
                  .withNotionals(100.0)
-                 .withExCouponPeriod(Period(2, Days), TARGET(), Preceding, false);
+                 .withExCouponPeriod(Period(2, BusinessDays), TARGET(), Preceding, false);
     for (auto& i : l8) {
         ext::shared_ptr<Coupon> c = coupon_cast(i);
-        Date expected = TARGET().advance(c->accrualEndDate(), -2, Days);
+        Date expected = TARGET().advance(c->accrualEndDate(), -2, BusinessDays);
         if (c->exCouponDate() != expected) {
             BOOST_ERROR("ex-coupon date = " << c->exCouponDate() << " (" << expected
                                             << " expected)");
@@ -1112,7 +1112,8 @@ BOOST_AUTO_TEST_CASE(testIborCouponKnowsWhenitHasFixed) {
     auto calendar = index->fixingCalendar();
 
     {
-        IborCoupon coupon = iborCouponForFixingDate(index, calendar.advance(today, -1, Days));
+        IborCoupon coupon =
+            iborCouponForFixingDate(index, calendar.advance(today, -1, BusinessDays));
         index->clearFixings();
         // this should not throw an exception if the fixing is missing
         BOOST_CHECK_EQUAL(coupon.hasFixed(), true);
@@ -1145,7 +1146,8 @@ BOOST_AUTO_TEST_CASE(testIborCouponKnowsWhenitHasFixed) {
     }
 
     {
-        IborCoupon coupon = iborCouponForFixingDate(index, calendar.advance(today, 1, Days));
+        IborCoupon coupon =
+            iborCouponForFixingDate(index, calendar.advance(today, 1, BusinessDays));
         BOOST_CHECK_EQUAL(coupon.hasFixed(), false);
     }
 }
@@ -1448,6 +1450,66 @@ BOOST_AUTO_TEST_CASE(testIborStubCouponHasFixedUsesSelectedIndices) {
 
     bkbm2m->clearFixings();
     bkbm3m->clearFixings();
+}
+
+BOOST_AUTO_TEST_CASE(testExCouponPeriodInExplicitDays) {
+    BOOST_TEST_MESSAGE("Testing ex-coupon periods in business and calendar days...");
+
+    const Schedule schedule = MakeSchedule()
+                                  .from(Date(9, October, 2023))
+                                  .to(Date(9, April, 2024))
+                                  .withFrequency(Quarterly)
+                                  .withCalendar(TARGET());
+
+    const auto exCouponDate = [&](const Period& period, const Calendar& calendar,
+                                  BusinessDayConvention convention) {
+        const Leg leg = FixedRateLeg(schedule)
+                            .withNotionals(100.0)
+                            .withCouponRates(0.03, Actual360())
+                            .withExCouponPeriod(period, calendar, convention);
+        return coupon_cast(leg.back())->exCouponDate();
+    };
+
+    // The last coupon is paid on Tuesday, April 9th; April 1st is
+    // Easter Monday and March 29th is Good Friday.
+    BOOST_CHECK_EQUAL(exCouponDate(6 * BusinessDays, TARGET(), Preceding), Date(28, March, 2024));
+    BOOST_CHECK_EQUAL(exCouponDate(6 * CalendarDays, TARGET(), Preceding), Date(3, April, 2024));
+    BOOST_CHECK_EQUAL(exCouponDate(8 * CalendarDays, TARGET(), Preceding), Date(28, March, 2024));
+    BOOST_CHECK_EQUAL(exCouponDate(8 * CalendarDays, TARGET(), Unadjusted), Date(1, April, 2024));
+}
+
+BOOST_AUTO_TEST_CASE(testReferencePeriodWithBusinessDaysTenor) {
+    BOOST_TEST_MESSAGE("Testing reference periods of stubs with a tenor in business days...");
+
+    const auto makeSchedule = [] {
+        return MakeSchedule()
+            .from(Date(5, January, 2024))
+            .to(Date(17, January, 2024))
+            .withTenor(5 * BusinessDays)
+            .withCalendar(TARGET());
+    };
+    const Schedule shortLast = makeSchedule().forwards();   // 5th, 12th, 17th
+    const Schedule shortFirst = makeSchedule().backwards(); // 5th, 10th, 17th
+
+    const auto euribor = ext::make_shared<Euribor6M>();
+    const auto sofr = ext::make_shared<Sofr>();
+
+    const auto legs = [&](const Schedule& s) -> std::vector<Leg> {
+        return {FixedRateLeg(s).withNotionals(100.0).withCouponRates(0.03, Actual360()),
+                IborLeg(s, euribor).withNotionals(100.0),
+                OvernightLeg(s, sofr).withNotionals(100.0)};
+    };
+
+    for (const Leg& leg : legs(shortLast)) {
+        const auto last = coupon_cast(leg.back());
+        BOOST_CHECK_EQUAL(last->referencePeriodStart(), Date(12, January, 2024));
+        BOOST_CHECK_EQUAL(last->referencePeriodEnd(), Date(19, January, 2024));
+    }
+    for (const Leg& leg : legs(shortFirst)) {
+        const auto first = coupon_cast(leg.front());
+        BOOST_CHECK_EQUAL(first->referencePeriodStart(), Date(3, January, 2024));
+        BOOST_CHECK_EQUAL(first->referencePeriodEnd(), Date(10, January, 2024));
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

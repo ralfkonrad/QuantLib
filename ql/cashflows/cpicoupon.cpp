@@ -305,11 +305,13 @@ namespace QuantLib {
 
                 if (i==0   && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)) {
                     BusinessDayConvention bdc = schedule_.businessDayConvention();
-                    refStart = schedule_.calendar().adjust(end - schedule_.tenor(), bdc);
+                    refStart =
+                        detail::advanceByTenor(schedule_.calendar(), end, -schedule_.tenor(), bdc);
                 }
                 if (i==n-1 && schedule_.hasIsRegular() && !schedule_.isRegular(i+1)) {
                     BusinessDayConvention bdc = schedule_.businessDayConvention();
-                    refEnd = schedule_.calendar().adjust(start + schedule_.tenor(), bdc);
+                    refEnd =
+                        detail::advanceByTenor(schedule_.calendar(), start, schedule_.tenor(), bdc);
                 }
                 if (detail::get(fixedRates_, i, 1.0) == 0.0) { // fixed coupon
                     // this looks like an optimization but I'm not sure it's worth it?
