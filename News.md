@@ -1,9 +1,39 @@
 Changes for QuantLib 1.45
 =========================
 
-The following feature is deprecated and will be removed in a future release
+The new time units `BusinessDays` and `CalendarDays` (`BD` and `CD` in strings
+such as `2BD`) replace `Days`, which means business days in `Calendar::advance`
+but calendar days when added to a `Date`.  Operations whose result would be
+ambiguous now throw instead of picking a meaning.
+
+Code still using `Days` gives the same results as before or throws, with the
+exceptions marked as silent below:
+
+- Mixing `Days` with the new units throws if the result depends on what `Days`
+  means.  In particular, overnight indexes now have a tenor of
+  `1*BusinessDays`, so `index->tenor() == 1*Days` throws.
+- Silent: comparing units can't throw, so `index->tenor().units() == Days` is
+  now `false` for overnight indexes, and so is `Period().units() == Days`.
+- Silent: `1*Weeks/7` is now `1*CalendarDays`, and thus no longer a business day
+  when passed to `Calendar::advance`.
+- Silent: a schedule using the tenor of an overnight index no longer contains
+  holidays if its convention is `Unadjusted`.  With other conventions the dates
+  are the same, but if the start or end date is a holiday the first or last
+  period might be flagged as irregular, or no longer be.
+- `BusinessDays` can't be added to a `Date` and therefore can't be used as the
+  tenor of a swap.  With an overnight index, the same goes for `CapHelper` when
+  excluding the first caplet.  Likewise, `FraRateHelper` throws if the period to
+  start is in days or weeks, and `MakeMultipleResetsSwap` needs a fixed-leg
+  frequency.
+- Comparisons between `BusinessDays` and longer units take weekends into
+  account, but not holidays.
+- `PeriodParser` rejects strings such as `2XD`, which it used to read as `2D`.
+
+The following features are deprecated and will be removed in a future release
 (probably release 1.50):
 
+- The `Days` element of the `TimeUnit` enumeration; use `BusinessDays` or
+  `CalendarDays`.  The string `2D` is still parsed as `2*Days`.
 - The `JointStochasticProcess` class; for Heston-Hull-White models, see
   `HybridHestonHullWhiteProcess`; otherwise, implement a purpose-built
   `StochasticProcess`.

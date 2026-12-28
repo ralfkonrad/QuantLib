@@ -34,7 +34,13 @@ namespace QuantLib {
 
     //! Units used to describe time periods
     /*! \ingroup datetime */
-    enum TimeUnit { Days,
+    enum TimeUnit { /*! Business days when passed to Calendar::advance,
+                        calendar days everywhere else.
+
+                        \deprecated Use BusinessDays or CalendarDays instead.
+                                    Deprecated in version 1.45.
+                    */
+                    Days [[deprecated("Use BusinessDays or CalendarDays instead")]],
                     Weeks,
                     Months,
                     Years,
