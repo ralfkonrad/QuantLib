@@ -83,7 +83,7 @@ namespace QuantLib {
             // then move to the next business day
             refDate = floatCalendar_.adjust(refDate);
             Date spotDate = floatCalendar_.advance(refDate,
-                                                   fixingDays*Days);
+                                                   fixingDays*BusinessDays);
             startDate = spotDate+forwardStart_;
         }
 

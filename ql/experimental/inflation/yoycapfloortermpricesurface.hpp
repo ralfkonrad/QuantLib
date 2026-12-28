@@ -88,7 +88,7 @@ namespace QuantLib {
         virtual Rate atmYoYSwapRate(const Date &d,
                                     bool extrapolate = true) const = 0;
         virtual Rate atmYoYRate(const Date &d,
-                                const Period &obsLag = Period(-1,Days),
+                                const Period &obsLag = Period(-1,CalendarDays),
                                 bool extrapolate = true) const = 0;
 
         virtual Real price(const Period& d, Rate k) const;
@@ -97,7 +97,7 @@ namespace QuantLib {
         virtual Rate atmYoYSwapRate(const Period &d,
                                     bool extrapolate = true) const;
         virtual Rate atmYoYRate(const Period &d,
-                                const Period &obsLag = Period(-1,Days),
+                                const Period &obsLag = Period(-1,CalendarDays),
                                 bool extrapolate = true) const;
 
         virtual std::vector<Rate> strikes() const {return cfStrikes_;}
@@ -189,11 +189,12 @@ namespace QuantLib {
             return atmYoYSwapRateCurve_(timeFromReference(d),extrapolate);
         }
         Rate atmYoYRate(const Date& d,
-                        const Period& obsLag = Period(-1, Days),
+                        const Period& obsLag = Period(-1, CalendarDays),
                         bool extrapolate = true) const override {
             // work in terms of maturity-of-instruments
             // so ask for rate with observation lag
-            Period p = (obsLag == Period(-1, Days)) ? observationLag() : obsLag;
+            bool useDefaultLag = obsLag.length() == -1 && detail::isDayUnit(obsLag.units());
+            Period p = useDefaultLag ? observationLag() : obsLag;
             return yoy_->yoyRate(d - p, extrapolate);
         }
         //@}

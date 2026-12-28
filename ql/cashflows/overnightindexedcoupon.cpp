@@ -44,7 +44,7 @@ namespace QuantLib {
                                  const Date& valueDate,
                                  Natural lookbackDays) {
             return index->fixingCalendar().advance(valueDate, -static_cast<Integer>(lookbackDays),
-                                                   Days);
+                                                   BusinessDays);
         }
     }
 
@@ -114,7 +114,7 @@ const std::optional<Integer>& roundingPrecision)
             // to min(max(rateCalcStartDate,evalDate) + 7bd, rateCalcEndDate)
             Date evalDate = Settings::instance().evaluationDate();
             tmpEndDate = fixingCal.advance(
-                std::max(rateCalcStartDate, evalDate), 7, Days, Following);
+                std::max(rateCalcStartDate, evalDate), 7, BusinessDays, Following);
             tmpEndDate = std::min(tmpEndDate, rateCalcEndDate);
         }
         valueDates_ = fixingCal.businessDayList(
@@ -126,17 +126,17 @@ const std::optional<Integer>& roundingPrecision)
             // the lockout period is covered by the value dates
             tmpEndDate = fixingCal.adjust(rateCalcEndDate, Following);
             Date tmpLockoutDate = fixingCal.advance(rateCalcEndDate,
-                -std::max<Integer>(lockoutDays_, 1), Days);
+                -std::max<Integer>(lockoutDays_, 1), BusinessDays);
             // Retain the observation immediately before the lockout period.
             // The last lockoutDays_ fixings repeat this anchor fixing.
             if (lockoutDays_ != 0)
-                tmpLockoutDate = fixingCal.advance(tmpLockoutDate, -1, Days);
+                tmpLockoutDate = fixingCal.advance(tmpLockoutDate, -1, BusinessDays);
             Date nextValueDate = tmpLockoutDate > valueDates_.back()
                                  ? tmpLockoutDate
-                                 : fixingCal.advance(valueDates_.back(), 1, Days);
+                                 : fixingCal.advance(valueDates_.back(), 1, BusinessDays);
             while (nextValueDate <= tmpEndDate) {
                 valueDates_.push_back(nextValueDate);
-                nextValueDate = fixingCal.advance(nextValueDate, 1, Days);
+                nextValueDate = fixingCal.advance(nextValueDate, 1, BusinessDays);
             }
         }
 
@@ -617,7 +617,8 @@ const std::optional<Integer>& roundingPrecision)
             if (!paymentDates_.empty()) {
                 paymentDate = paymentDates_[i];
             } else {
-                paymentDate = paymentCalendar.advance(end, paymentLag_, Days, paymentAdjustment_);
+                paymentDate =
+                    paymentCalendar.advance(end, paymentLag_, BusinessDays, paymentAdjustment_);
             }
             
             // determine refStart and refEnd
@@ -647,7 +648,7 @@ const std::optional<Integer>& roundingPrecision)
                 } else {
                     // otherwise we construct the previous period
                     rateComputationEndDate = start;
-                    if (schedule_.hasTenor() && schedule_.tenor() != 0 * Days)
+                    if (schedule_.hasTenor() && schedule_.tenor() != 0 * CalendarDays)
                         rateComputationStartDate =
                             detail::advanceByTenor(calendar, start, -schedule_.tenor(), Preceding);
                     else

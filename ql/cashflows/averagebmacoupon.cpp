@@ -115,7 +115,7 @@ namespace QuantLib {
         Calendar cal = index->fixingCalendar();
         auto fixingDays = Integer(index->fixingDays());
         fixingDays += bmaCutoffDays;
-        Date fixingStart = cal.advance(startDate, -fixingDays*Days, Preceding);
+        Date fixingStart = cal.advance(startDate, -fixingDays * BusinessDays, Preceding);
 
         // make sure that the value date associated to fixingStart is <= startDate
         adjustToPreviousValidFixingDate(fixingStart, index);

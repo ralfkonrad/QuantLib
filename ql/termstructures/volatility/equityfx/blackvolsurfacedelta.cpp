@@ -48,7 +48,9 @@ namespace QuantLib {
       longTermAtmDeltaType_(longTermAtmDeltaType ? *longTermAtmDeltaType : longTermDeltaType) {
 
         // set switch time
-        switchTime_ = switchTenor_ == 0 * Days ? QL_MAX_REAL : timeFromReference(optionDateFromTenor(switchTenor));
+        switchTime_ = switchTenor_ == 0 * CalendarDays ?
+                          QL_MAX_REAL :
+                          timeFromReference(optionDateFromTenor(switchTenor));
 
         QL_REQUIRE(dates.size() > 1, "at least 1 date required");
         // this has already been done for dates

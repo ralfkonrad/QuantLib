@@ -88,14 +88,14 @@ namespace QuantLib {
                 Time sqrtTime = 0.0;
                 if (!isFixed && fixingDate > volatility_->baseDate()){
                     sqrtTime = std::sqrt(
-                        volatility_->timeFromBase(fixingDate, Period(0, Days)));
+                        volatility_->timeFromBase(fixingDate, Period(0, CalendarDays)));
                 }
 
                 if (type == YoYInflationCapFloor::Cap || type == YoYInflationCapFloor::Collar) {
                     Rate strike = arguments_.capRates[i];
                     if (sqrtTime>0.0) {
                         stdDevs[i] = std::sqrt(
-                            volatility_->totalVariance(fixingDate, strike, Period(0,Days)));
+                            volatility_->totalVariance(fixingDate, strike, Period(0,CalendarDays)));
 
                     }
 
@@ -107,7 +107,7 @@ namespace QuantLib {
                     Rate strike = arguments_.floorRates[i];
                     if (sqrtTime>0.0) {
                         stdDevs[i] = std::sqrt(
-                            volatility_->totalVariance(fixingDate, strike, Period(0,Days)));
+                            volatility_->totalVariance(fixingDate, strike, Period(0,CalendarDays)));
                     }
                     Real floorlet = optionletImpl(Option::Put, strike,
                                                   forward, stdDevs[i], d);

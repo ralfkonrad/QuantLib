@@ -93,7 +93,7 @@ namespace QuantLib {
         Date terminationDate = endDate_;
         if (effectiveDate == Date()) {
             Date today = Settings::instance().evaluationDate();
-            effectiveDate = calendar_.advance(today, settlementDays_, Days, Following);
+            effectiveDate = calendar_.advance(today, settlementDays_, BusinessDays, Following);
             terminationDate = effectiveDate + tenor_;
         }
 
@@ -119,7 +119,7 @@ namespace QuantLib {
                                .withAveragingMethod(RateAveraging::Compound);
 
         Date initialPaymentDate =
-            calendar_.advance(schedule.startDate(), paymentLag_, Days, Following);
+            calendar_.advance(schedule.startDate(), paymentLag_, BusinessDays, Following);
         Date finalPaymentDate = overnightLeg.back()->date();
         Leg exchangeLeg = {ext::make_shared<SimpleCashFlow>(100.0, initialPaymentDate),
                            ext::make_shared<SimpleCashFlow>(-100.0, finalPaymentDate)};

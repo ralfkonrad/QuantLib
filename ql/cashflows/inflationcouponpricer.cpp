@@ -114,7 +114,7 @@ namespace QuantLib {
             Real stdDev =
                 std::sqrt(capletVolatility()->totalVariance(fixingDate,
                                                             effStrike,
-                                                            Period(0, Days)));
+                                                            Period(0, CalendarDays)));
             return optionletPriceImp(optionType,
                                      effStrike,
                                      adjustedFixing(),

@@ -44,7 +44,7 @@ namespace QuantLib {
         Date exerciseDate =
             volTS.referenceDate() + ((BigInteger)ClosestRounding(0)(optionTime / oneDayAsYear));
         Date effectiveDate = volTS.baseIndex_->fixingCalendar().advance(
-            exerciseDate, volTS.baseIndex_->fixingDays() * Days);
+            exerciseDate, volTS.baseIndex_->fixingDays() * BusinessDays);
         Date maturityDate = volTS.baseIndex_->fixingCalendar().advance(
             effectiveDate, ((BigInteger)swapLength * 12.0) * Months, Unadjusted, false);
         // now we can set up the schedules

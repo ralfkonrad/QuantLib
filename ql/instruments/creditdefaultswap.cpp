@@ -119,7 +119,7 @@ namespace QuantLib {
         Date effectiveUpfrontDate = upfrontDate;
         if (effectiveUpfrontDate == Date()) {
             effectiveUpfrontDate = schedule.calendar().advance(tradeDate_,
-                cashSettlementDays_, Days, paymentConvention);
+                cashSettlementDays_, BusinessDays, paymentConvention);
         }
         QL_REQUIRE(effectiveUpfrontDate >= protectionStart_,
                    "The cash settlement date must not be before the protection start date.");

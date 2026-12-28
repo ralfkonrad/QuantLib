@@ -149,7 +149,7 @@ namespace QuantLib {
             swapLengths_[i] = static_cast<Real>(i+1);
             swaps_[i] = MakeVanillaSwap(swapLengths_[i]*Years, euriborIndex_)
                 .withFixedRate(dummyRate)
-                .withForwardStart(1*Days)
+                .withForwardStart(1*CalendarDays)
                 .withDiscountingTermStructure(discountCurve_);
         }
     }

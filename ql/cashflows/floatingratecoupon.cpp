@@ -82,7 +82,7 @@ namespace QuantLib {
         // if isInArrears_ fix at the end of period
         Date refDate = isInArrears_ ? accrualEndDate_ : accrualStartDate_;
         return index_->fixingCalendar().advance(refDate,
-            -static_cast<Integer>(fixingDays_), Days, fixingConvention_);
+            -static_cast<Integer>(fixingDays_), BusinessDays, fixingConvention_);
     }
 
     Rate FloatingRateCoupon::rate() const {

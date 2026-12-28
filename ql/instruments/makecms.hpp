@@ -51,7 +51,7 @@ namespace QuantLib {
                 const ext::shared_ptr<SwapIndex>& swapIndex,
                 const ext::shared_ptr<IborIndex>& iborIndex,
                 Spread iborSpread,
-                const Period& forwardStart = 0*Days);
+                const Period& forwardStart = 0 * CalendarDays);
 
         /*! \deprecated Use the other constructor plus withIborSpread and/or withForwardStart.
                         Deprecated in version 1.44.
@@ -60,7 +60,7 @@ namespace QuantLib {
         MakeCms(const Period& swapTenor,
                 const ext::shared_ptr<SwapIndex>& swapIndex,
                 Spread iborSpread,
-                const Period& forwardStart = 0*Days);
+                const Period& forwardStart = 0 * CalendarDays);
 
         operator Swap() const;
         operator ext::shared_ptr<Swap>() const ;
@@ -105,7 +105,7 @@ namespace QuantLib {
         ext::shared_ptr<IborIndex> iborIndex_;
         Spread iborSpread_ = 0.0;
         bool useAtmSpread_ = false;
-        Period forwardStart_ = 0 * Days;
+        Period forwardStart_ = 0 * CalendarDays;
 
         Spread cmsSpread_ = 0.0;
         Real cmsGearing_ = 1.0;

@@ -175,8 +175,8 @@ namespace QuantLib {
                 // Real alpha = 1.0-(maturity-(Real)days);
                 // generate swap
                 Period lowerPeriod =
-                    years * Years + months * Months;           //+days*Days;
-                Period upperPeriod = lowerPeriod + 1 * Months; // 1*Days;
+                    years * Years + months * Months;           //+days*CalendarDays;
+                Period upperPeriod = lowerPeriod + 1 * Months; // 1*CalendarDays;
                 ext::shared_ptr<SwapIndex> tmpIndexLower, tmpIndexUpper;
                 tmpIndexLower = indexBase_->clone(lowerPeriod);
                 tmpIndexUpper = indexBase_->clone(upperPeriod);

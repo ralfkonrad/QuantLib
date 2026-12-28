@@ -47,7 +47,9 @@ namespace QuantLib {
     MakeCreditDefaultSwap::operator ext::shared_ptr<CreditDefaultSwap>() const {
 
         Date tradeDate = tradeDate_ != Date() ? tradeDate_ : Settings::instance().evaluationDate();
-        Date upfrontDate = upfrontDate_ != Date() ? upfrontDate_ : WeekendsOnly().advance(tradeDate, cashSettlementDays_, Days);
+        Date upfrontDate = upfrontDate_ != Date() ?
+                               upfrontDate_ :
+                               WeekendsOnly().advance(tradeDate, cashSettlementDays_, BusinessDays);
 
         Date protectionStart = protectionStart_;
         if (protectionStart == Date()) {

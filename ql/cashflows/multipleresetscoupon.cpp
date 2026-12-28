@@ -74,7 +74,8 @@ namespace QuantLib {
 
     Date MultipleResetsCoupon::fixingDate(const Date& valueDate) const {
         Date fixingDate =
-            index_->fixingCalendar().advance(valueDate, -static_cast<Integer>(fixingDays_), Days);
+            index_->fixingCalendar().advance(valueDate, -static_cast<Integer>(fixingDays_),
+                                             BusinessDays);
         return fixingDate;
     }
 
@@ -267,7 +268,8 @@ namespace QuantLib {
             Date start = schedule_.date(i * resetsPerCoupon_);
             Date end = schedule_.date((i + 1) * resetsPerCoupon_);
             auto subSchedule = schedule_.after(start).until(end);
-            Date paymentDate = paymentCalendar_.advance(end, paymentLag_, Days, paymentAdjustment_);
+            Date paymentDate =
+                paymentCalendar_.advance(end, paymentLag_, BusinessDays, paymentAdjustment_);
             Date exCouponDate;
             if (exCouponPeriod_ != Period()) {
                 if (exCouponCalendar_.empty()) {

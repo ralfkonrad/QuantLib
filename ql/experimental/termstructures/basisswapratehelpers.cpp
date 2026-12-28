@@ -86,7 +86,7 @@ namespace QuantLib {
 
     void IborIborBasisSwapRateHelper::initializeDates() {
         Date today = Settings::instance().evaluationDate();
-        earliestDate_ = calendar_.advance(today, settlementDays_ * Days, Following);
+        earliestDate_ = calendar_.advance(today, settlementDays_ * BusinessDays, Following);
         // unadjusted, to avoid a spurious stub
         Date terminationDate = earliestDate_ + tenor_;
 
@@ -222,7 +222,7 @@ namespace QuantLib {
 
     void OvernightIborBasisSwapRateHelper::initializeDates() {
         Date today = Settings::instance().evaluationDate();
-        earliestDate_ = calendar_.advance(today, settlementDays_ * Days, Following);
+        earliestDate_ = calendar_.advance(today, settlementDays_ * BusinessDays, Following);
         // unadjusted, to avoid a spurious stub
         Date terminationDate = earliestDate_ + tenor_;
 
@@ -374,7 +374,7 @@ namespace QuantLib {
 
     void OvernightOvernightBasisSwapRateHelper::initializeDates() {
         Date today = Settings::instance().evaluationDate();
-        earliestDate_ = calendar_.advance(today, settlementDays_ * Days, Following);
+        earliestDate_ = calendar_.advance(today, settlementDays_ * BusinessDays, Following);
         // unadjusted, to avoid a spurious stub
         Date terminationDate = earliestDate_ + tenor_;
 

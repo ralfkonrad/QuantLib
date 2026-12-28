@@ -65,7 +65,7 @@ namespace QuantLib {
             refDate = sharedCalendar.adjust(refDate);
             Natural settlementDays =
                 settlementDays_ == Null<Natural>() ? floatIndex_->fixingDays() : settlementDays_;
-            Date spotDate = sharedCalendar.advance(refDate, settlementDays * Days);
+            Date spotDate = sharedCalendar.advance(refDate, settlementDays * BusinessDays);
             startDate = spotDate + forwardStart_;
             if (forwardStart_.length() < 0)
                 startDate = sharedCalendar.adjust(startDate, Preceding);

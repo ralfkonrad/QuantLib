@@ -37,7 +37,7 @@ namespace QuantLib {
     void ForwardSwapQuote::initializeDates() {
         valueDate_ = swapIndex_->fixingCalendar().advance(
                                                 evaluationDate_,
-                                                swapIndex_->fixingDays()*Days,
+                                                swapIndex_->fixingDays()*BusinessDays,
                                                 Following);
         startDate_ = swapIndex_->fixingCalendar().advance(valueDate_,
                                                           fwdStart_,

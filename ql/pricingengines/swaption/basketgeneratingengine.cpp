@@ -198,7 +198,7 @@ namespace QuantLib {
                 // Size days = (Size)std::floor(maturity);
 
                 Period matPeriod =
-                    years * Years + months * Months; //+days*Days;
+                    years * Years + months * Months; //+days*CalendarDays;
 
                 ext::shared_ptr<SmileSection> sec =
                     swaptionVolatility->smileSection(expiry, matPeriod, true);

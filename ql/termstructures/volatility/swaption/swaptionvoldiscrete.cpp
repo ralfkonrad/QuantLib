@@ -134,7 +134,7 @@ namespace QuantLib {
     }
 
     void SwaptionVolatilityDiscrete::checkOptionTenors() const {
-        QL_REQUIRE(optionTenors_[0]>0*Days,
+        QL_REQUIRE(optionTenors_[0]>0*CalendarDays,
                    "first option tenor is negative (" <<
                    optionTenors_[0] << ")");
         for (Size i=1; i<nOptionTenors_; ++i)
@@ -145,7 +145,7 @@ namespace QuantLib {
     }
 
     void SwaptionVolatilityDiscrete::checkSwapTenors() const {
-        QL_REQUIRE(swapTenors_[0]>0*Days,
+        QL_REQUIRE(swapTenors_[0]>0*CalendarDays,
                    "first swap tenor is negative (" <<
                    swapTenors_[0] << ")");
         for (Size i=1; i<nSwapTenors_; ++i)

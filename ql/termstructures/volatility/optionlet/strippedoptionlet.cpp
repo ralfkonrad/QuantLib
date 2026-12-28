@@ -75,7 +75,7 @@ namespace QuantLib {
         registerWithMarketData();
 
         Date refDate = calendar.advance(Settings::instance().evaluationDate(),
-                                        settlementDays, Days);
+                                        settlementDays, BusinessDays);
 
         for (Size i=0; i<nOptionletDates_; ++i)
             optionletTimes_[i] = dc_.yearFraction(refDate, optionletDates_[i]);

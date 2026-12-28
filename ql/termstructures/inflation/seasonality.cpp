@@ -157,7 +157,7 @@ namespace QuantLib {
             Integer dir = 1;
             if(from > to)dir = -1;
             Integer diff;
-            if (factorPeriod.units() == Days) {
+            if (detail::isDayUnit(factorPeriod.units())) { // Period(Daily) is in legacy days
                 diff = dir*diffDays;
             } else if (factorPeriod.units() == Weeks) {
                 diff = dir * (diffDays / 7);

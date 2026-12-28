@@ -97,7 +97,7 @@ namespace QuantLib {
                                     bool flatStrikeExtrapolation = false,
                                     BlackVolTimeExtrapolation::Type timeExtrapolationType =
                                         BlackVolTimeExtrapolation::FlatVolatility,
-                                    const Period& switchTenor = 0 * Days,
+                                    const Period& switchTenor = 0 * CalendarDays,
                                     DeltaVolQuote::DeltaType longTermDeltaType = DeltaVolQuote::DeltaType::Fwd,
                                     DeltaVolQuote::AtmType longTermAtmType = DeltaVolQuote::AtmType::AtmDeltaNeutral,
                                     std::optional<DeltaVolQuote::DeltaType> longTermAtmDeltaType = std::nullopt);

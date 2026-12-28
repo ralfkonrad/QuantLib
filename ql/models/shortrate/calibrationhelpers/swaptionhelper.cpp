@@ -73,7 +73,7 @@ namespace QuantLib {
                                    Natural settlementDays,
                                    RateAveraging::Type averagingMethod)
     : BlackCalibrationHelper(volatility, errorType, type, shift), exerciseDate_(exerciseDate),
-      maturity_(0 * Days), length_(length), fixedLegTenor_(fixedLegTenor),
+      maturity_(0 * CalendarDays), length_(length), fixedLegTenor_(fixedLegTenor),
       index_(std::move(index)), termStructure_(std::move(termStructure)),
       fixedLegDayCounter_(std::move(fixedLegDayCounter)),
       floatingLegDayCounter_(std::move(floatingLegDayCounter)), strike_(strike), nominal_(nominal),
@@ -98,7 +98,8 @@ namespace QuantLib {
                                    Natural settlementDays,
                                    RateAveraging::Type averagingMethod)
     : BlackCalibrationHelper(volatility, errorType, type, shift), exerciseDate_(exerciseDate),
-      endDate_(endDate), maturity_(0 * Days), length_(0 * Days), fixedLegTenor_(fixedLegTenor),
+      endDate_(endDate), maturity_(0 * CalendarDays), length_(0 * CalendarDays),
+      fixedLegTenor_(fixedLegTenor),
       index_(std::move(index)), termStructure_(std::move(termStructure)),
       fixedLegDayCounter_(std::move(fixedLegDayCounter)),
       floatingLegDayCounter_(std::move(floatingLegDayCounter)), strike_(strike), nominal_(nominal),
@@ -162,7 +163,7 @@ namespace QuantLib {
             startDate = index_->valueDate(index_->fixingCalendar().adjust(exerciseDate));
         } else {
             startDate = calendar.advance(exerciseDate,
-                                         index_->fixingDays(), Days,
+                                         index_->fixingDays(), BusinessDays,
                                          index_->businessDayConvention());
         }
 

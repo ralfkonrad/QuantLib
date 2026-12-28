@@ -79,7 +79,7 @@ namespace QuantLib {
             const Calendar& settlementCalendar =
                 settlementCalendar_.empty() ? overnightCalendar_ : settlementCalendar_;
             Date spotDate = settlementCalendar.advance(refDate,
-                                                       settlementDays*Days);
+                                                       settlementDays*BusinessDays);
             startDate = spotDate+forwardStart_;
             if (forwardStart_.length()<0)
                 startDate = overnightCalendar_.adjust(startDate, Preceding);

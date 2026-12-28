@@ -59,7 +59,7 @@ namespace QuantLib {
         Date exerciseDate =
             volTS.referenceDate() + ((BigInteger)ClosestRounding(0)(optionTime / oneDayAsYear));
         Date effectiveDate = volTS.baseIndex_->fixingCalendar().advance(
-            exerciseDate, volTS.baseIndex_->fixingDays() * Days);
+            exerciseDate, volTS.baseIndex_->fixingDays() * BusinessDays);
         Date maturityDate = volTS.baseIndex_->fixingCalendar().advance(
             effectiveDate, volTS.targIndex_->tenor(), Unadjusted, false);
         // now we can set up the short tenor schedule
@@ -72,7 +72,7 @@ namespace QuantLib {
         for (Size k = 0; k < baseFloatSchedule.dates().size() - 1; ++k) {
             Date startDate = baseFloatSchedule.dates()[k];
             Date fixingDate = volTS.baseIndex_->fixingCalendar().advance(
-                startDate, (-1 * volTS.baseIndex_->fixingDays()) * Days);
+                startDate, (-1 * volTS.baseIndex_->fixingDays()) * BusinessDays);
             Time yearFrac = volTS.baseIndex_->dayCounter().yearFraction(
                 baseFloatSchedule.dates()[k], baseFloatSchedule.dates()[k + 1]);
             // set up vector attributes

@@ -129,7 +129,7 @@ namespace QuantLib {
 
     template <class I2D_T>
     void BaseCorrelationTermStructure<I2D_T>::checkTrancheTenors() const {
-        QL_REQUIRE(tenors_[0]>0*Days,
+        QL_REQUIRE(tenors_[0]>0*CalendarDays,
                    "first tranche tenor is negative (" <<
                    tenors_[0] << ")");
         for (Size i=1; i<nTrancheTenors_; ++i)

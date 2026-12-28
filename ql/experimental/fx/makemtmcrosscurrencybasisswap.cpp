@@ -86,7 +86,7 @@ namespace QuantLib {
                                          std::max(fxBaseIndex_->fixingDays(),
                                                   fxQuoteIndex_->fixingDays()) :
                                          settlementDays_;
-            Date spotDate = jointCalendar.advance(refDate, settlementDays * Days);
+            Date spotDate = jointCalendar.advance(refDate, settlementDays * BusinessDays);
             startDate = spotDate + forwardStart_;
             if (forwardStart_.length() < 0)
                 startDate = jointCalendar.adjust(startDate, Preceding);

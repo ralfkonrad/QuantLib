@@ -87,7 +87,7 @@ namespace QuantLib {
         for (Size i=0; i<dates().size(); ++i) {
             Time t = dc.yearFraction(refDate, dates()[i]);
 
-            const Time dt = dc.yearFraction(refDate, dates()[i] + Period(1U, Days)) - t;
+            const Time dt = dc.yearFraction(refDate, dates()[i] + Period(1U, CalendarDays)) - t;
 
             t += dt*seconds()[i]/(24*3600.);
 

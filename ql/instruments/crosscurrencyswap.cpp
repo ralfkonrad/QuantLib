@@ -128,12 +128,12 @@ void CrossCurrencySwap::addNotionalExchangesToLeg(Leg& leg,
     // on the lagged settlement date.  (advance() with zero days reduces to
     // adjust(), so the default keeps the effective/maturity behaviour.)
     // Initial notional exchange
-    Date aDate = calendar.advance(earliestDate, paymentLag, Days, legBdc);
+    Date aDate = calendar.advance(earliestDate, paymentLag, BusinessDays, legBdc);
     ext::shared_ptr<CashFlow> aCashflow = ext::make_shared<SimpleCashFlow>(-nominal, aDate);
     leg.insert(leg.begin(), aCashflow);
 
     // Final notional exchange
-    aDate = calendar.advance(maturityDate, paymentLag, Days, legBdc);
+    aDate = calendar.advance(maturityDate, paymentLag, BusinessDays, legBdc);
     aCashflow = ext::make_shared<SimpleCashFlow>(nominal, aDate);
     leg.push_back(aCashflow);
 

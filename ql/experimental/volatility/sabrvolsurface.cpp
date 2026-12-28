@@ -118,7 +118,7 @@ namespace QuantLib {
     SabrVolSurface::smileSectionImpl(Time t) const {
 
         auto n = BigInteger(t * 365.0);
-        Date d = referenceDate()+n*Days;
+        Date d = referenceDate() + n * CalendarDays;
         // interpolating on ref smile sections
         std::vector<Volatility> volSpreads = volatilitySpreads(d);
 

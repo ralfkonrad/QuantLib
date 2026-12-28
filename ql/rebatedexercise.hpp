@@ -73,7 +73,7 @@ namespace QuantLib {
                    "for american style exercises the rebate payment date "
                        << "has to be calculted in the client code");
         return rebatePaymentCalendar_.advance(dates_[index],
-                                              rebateSettlementDays_, Days,
+                                              rebateSettlementDays_, BusinessDays,
                                               rebatePaymentConvention_);
     }
 

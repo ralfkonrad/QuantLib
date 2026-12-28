@@ -115,7 +115,7 @@ namespace QuantLib {
 
     MakeCapFloor& MakeCapFloor::withForwardStart(const Period& f) {
         makeVanillaSwap_.withForwardStart(f);
-        firstCapletExcluded_ = (f == 0 * Days);
+        firstCapletExcluded_ = (f == 0 * CalendarDays);
         return *this;
     }
 

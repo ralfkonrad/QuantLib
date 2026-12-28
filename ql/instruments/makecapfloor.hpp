@@ -48,7 +48,7 @@ namespace QuantLib {
                      const Period& capFloorTenor,
                      const ext::shared_ptr<IborIndex>& iborIndex,
                      Rate strike,
-                     const Period& forwardStart = 0*Days);
+                     const Period& forwardStart = 0 * CalendarDays);
 
         operator CapFloor() const;
         operator ext::shared_ptr<CapFloor>() const;

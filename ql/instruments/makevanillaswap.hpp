@@ -48,7 +48,7 @@ namespace QuantLib {
         MakeVanillaSwap(const Period& swapTenor,
                         const ext::shared_ptr<IborIndex>& iborIndex,
                         Rate fixedRate,
-                        const Period& forwardStart = 0*Days);
+                        const Period& forwardStart = 0 * CalendarDays);
 
         operator VanillaSwap() const;
         operator ext::shared_ptr<VanillaSwap>() const;
@@ -101,7 +101,7 @@ namespace QuantLib {
         ext::shared_ptr<IborIndex> iborIndex_;
 
         Rate fixedRate_ = Null<Rate>();
-        Period forwardStart_ = 0*Days;
+        Period forwardStart_ = 0 * CalendarDays;
 
         Natural settlementDays_ = Null<Natural>();
         Date effectiveDate_, terminationDate_;

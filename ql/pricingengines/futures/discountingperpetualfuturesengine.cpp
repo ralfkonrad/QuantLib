@@ -110,7 +110,9 @@ namespace QuantLib {
                         tGrid += tUnit * fundingFreq.length();
                         break;
                     case Weeks:
-                    case Days:
+                    case BusinessDays:
+                    case CalendarDays:
+                    case detail::legacyDays: // might be passed by users
                         tGrid = dc.yearFraction(refDate, cal.advance(date, fundingFreq));
                         break;
                     case Hours:

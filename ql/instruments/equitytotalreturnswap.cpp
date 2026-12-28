@@ -45,8 +45,8 @@ namespace QuantLib {
             const bool endOfMonth = schedule.hasEndOfMonth() && schedule.endOfMonth();
             Leg leg;
             const auto addCashFlow = [&](const Date& startDate, const Date& endDate) {
-                Date paymentDate = cal.advance(endDate, paymentDelay, Days, paymentConvention,
-                                               endOfMonth);
+                Date paymentDate =
+                    cal.advance(endDate, paymentDelay, BusinessDays, paymentConvention, endOfMonth);
                 leg.push_back(ext::make_shared<EquityCashFlow>(
                     nominal, equityIndex, startDate, endDate, paymentDate));
             };

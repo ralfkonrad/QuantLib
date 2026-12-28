@@ -112,7 +112,7 @@ namespace QuantLib {
         Real recoveryValue = 0;
         // simple Euler integral to evaluate the recovery value
         for (Size i = 1; i < fixedSchedule_.size(); i++) {
-            TimeUnit stepSize = Days;
+            TimeUnit stepSize = CalendarDays;
             Date d;
             if (fixedSchedule_[i-1] >= defaultTS_->referenceDate())
                 d = fixedSchedule_[i-1];
@@ -233,7 +233,7 @@ namespace QuantLib {
         evaluationDate_ = Settings::instance().evaluationDate();
 
         earliestDate_ = calendar_.advance (evaluationDate_,
-                                           settlementDays_, Days);
+                                           settlementDays_, BusinessDays);
 
         Date maturity = earliestDate_ + tenor_;
 

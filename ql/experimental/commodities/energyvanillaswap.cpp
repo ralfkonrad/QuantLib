@@ -136,7 +136,7 @@ namespace QuantLib {
                     calendar_.adjust(pricingPeriod->startDate());
                 for (Date stepDate = periodStartDate;
                      stepDate <= pricingPeriod->endDate();
-                     stepDate = calendar_.advance(stepDate, 1*Days)) {
+                     stepDate = calendar_.advance(stepDate, 1*BusinessDays)) {
 
                     bool unrealized = stepDate > evaluationDate;
                     Real quoteValue = 0;

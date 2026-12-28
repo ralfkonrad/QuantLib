@@ -61,7 +61,7 @@ namespace QuantLib {
             return;
 
         coupon.fixingValueDate_ = coupon.iborIndex()->fixingCalendar().advance(
-            coupon.fixingDate_, coupon.iborIndex()->fixingDays(), Days);
+            coupon.fixingDate_, coupon.iborIndex()->fixingDays(), BusinessDays);
         coupon.fixingMaturityDate_ = coupon.iborIndex()->maturityDate(coupon.fixingValueDate_);
 
         if (useIndexedCoupon_) {
@@ -71,9 +71,10 @@ namespace QuantLib {
                 coupon.fixingEndDate_ = coupon.fixingMaturityDate_;
             } else { // par coupon approximation
                 Date nextFixingDate = coupon.iborIndex()->fixingCalendar().advance(
-                    coupon.accrualEndDate(), -static_cast<Integer>(coupon.fixingDays_), Days);
+                    coupon.accrualEndDate(), -static_cast<Integer>(coupon.fixingDays_),
+                    BusinessDays);
                 coupon.fixingEndDate_ = coupon.iborIndex()->fixingCalendar().advance(
-                    nextFixingDate, coupon.iborIndex()->fixingDays(), Days);
+                    nextFixingDate, coupon.iborIndex()->fixingDays(), BusinessDays);
                 // make sure the estimation period contains at least one day
                 coupon.fixingEndDate_ =
                     std::max(coupon.fixingEndDate_, coupon.fixingValueDate_ + 1);

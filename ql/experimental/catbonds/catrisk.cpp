@@ -105,7 +105,7 @@ namespace QuantLib {
         {
             auto days =
                 static_cast<Integer>(std::lround(eventFraction * dayCount_ / yearFraction_));
-            Date eventDate = start_ + days*Days;
+            Date eventDate = start_ + days * CalendarDays;
             if(eventDate<=end_)
             {
                 path.emplace_back(eventDate, generateBeta());

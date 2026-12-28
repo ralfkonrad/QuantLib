@@ -144,8 +144,9 @@ namespace QuantLib {
                     d0 = d;
                     d = d0 + stepSize;
                     // reduce step size ?
-                    if (stepSize != 1*Days && d > coupon->accrualEndDate()) {
-                        stepSize = 1*Days;
+                    bool isOneDay = stepSize.length() == 1 && detail::isDayUnit(stepSize.units());
+                    if (!isOneDay && d > coupon->accrualEndDate()) {
+                        stepSize = 1 * CalendarDays;
                         d = d0 + stepSize;
                     }
                 }

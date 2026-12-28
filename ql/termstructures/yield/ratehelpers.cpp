@@ -258,7 +258,7 @@ namespace QuantLib {
             // fixing days are counted from the actual evaluation date,
             // even when it is not a business day (see issue #753)
             earliestDate_ = iborIndex_->fixingCalendar().advance(
-                evaluationDate_, iborIndex_->fixingDays() * Days);
+                evaluationDate_, iborIndex_->fixingDays() * BusinessDays);
             fixingDate_ = iborIndex_->fixingDate(earliestDate_);
         } else {
             earliestDate_ = iborIndex_->valueDate(fixingDate_);
@@ -446,7 +446,7 @@ namespace QuantLib {
             // fixing days are counted from the actual evaluation date,
             // even when it is not a business day (see issue #753)
             Date spotDate = iborIndex_->fixingCalendar().advance(
-                evaluationDate_, iborIndex_->fixingDays()*Days);
+                evaluationDate_, iborIndex_->fixingDays() * BusinessDays);
             if (periodToStart_) { // NOLINT(readability-implicit-bool-conversion)
                 earliestDate_ = iborIndex_->fixingCalendar().advance(
                     spotDate, *periodToStart_, iborIndex_->businessDayConvention(),
@@ -749,7 +749,7 @@ namespace QuantLib {
         // settlement days are counted from the actual evaluation date,
         // even when it is not a business day (see issue #753)
         earliestDate_ =
-            calendar_.advance(evaluationDate_, settlementDays_ * Days, Following);
+            calendar_.advance(evaluationDate_, settlementDays_ * BusinessDays, Following);
 
         Date maturity = earliestDate_ + tenor_;
 
@@ -786,8 +786,8 @@ namespace QuantLib {
         Date d = calendar_.adjust(swap_->maturityDate(), Following);
         Weekday w = d.weekday();
         Date nextWednesday = (w >= 4) ?
-            d + (11 - w) * Days :
-            d + (4 - w) * Days;
+            d + (11 - w) * CalendarDays :
+            d + (4 - w) * CalendarDays;
         latestDate_ = clonedIndex->valueDate(
                          clonedIndex->fixingCalendar().adjust(nextWednesday));
     }
@@ -863,7 +863,7 @@ namespace QuantLib {
         // if the evaluation date is not a business day
         // then move to the next business day
         Date refDate = cal_.adjust(evaluationDate_);
-        earliestDate_ = cal_.advance(refDate, fixingDays_*Days);
+        earliestDate_ = cal_.advance(refDate, fixingDays_ * BusinessDays);
 
         if (!tradingCalendar_.empty()) {
             // check if fx trade can be settled in US, if not, adjust it

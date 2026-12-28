@@ -187,7 +187,8 @@ namespace QuantLib {
       runningSpread_(runningSpread) {}
 
     Date UpfrontCdsHelper::upfrontDate() {
-        return calendar_.advance(evaluationDate_, upfrontSettlementDays_, Days, paymentConvention_);
+        return calendar_.advance(evaluationDate_, upfrontSettlementDays_, BusinessDays,
+                                 paymentConvention_);
     }
 
     void UpfrontCdsHelper::initializeDates() {

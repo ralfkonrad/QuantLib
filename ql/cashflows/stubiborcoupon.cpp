@@ -212,7 +212,7 @@ namespace QuantLib {
                        "stub index selection is not supported for in-arrears coupons");
 
             const Date fixingDate = selection.indices().front()->fixingCalendar().advance(
-                startDate, -static_cast<Integer>(fixingDays), Days, fixingConvention);
+                startDate, -static_cast<Integer>(fixingDays), BusinessDays, fixingConvention);
 
             return ext::make_shared<StubIborCoupon::WeightedIndex>(
                 selectComponents(selection, fixingDate, startDate, endDate));

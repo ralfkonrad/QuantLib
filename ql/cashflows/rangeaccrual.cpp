@@ -145,7 +145,7 @@ namespace QuantLib {
             initialValues_[i]=index->fixing(
                 calendar.advance(observationDates[i],
                                  -static_cast<Integer>(coupon_->fixingDays()),
-                                 Days));
+                                 BusinessDays));
         }
 
     }

@@ -136,7 +136,7 @@ namespace QuantLib {
                                                      bootstrap);
 
         // start with a valid business date
-        Date currentDate = cal.advance(startDate, 1*Days, Following);
+        Date currentDate = cal.advance(startDate, 1 * BusinessDays, Following);
         bool isFirst = true;
         // Loop over the historical dataset
         for (; currentDate<=endDate;

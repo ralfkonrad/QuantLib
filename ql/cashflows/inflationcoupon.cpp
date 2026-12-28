@@ -88,7 +88,7 @@ namespace QuantLib {
 
         // fixing calendar is usually the null calendar for inflation indices
         return index_->fixingCalendar().advance(refPeriodEnd_-observationLag_,
-                        -static_cast<Integer>(fixingDays_), Days, ModifiedPreceding);
+                        -static_cast<Integer>(fixingDays_), BusinessDays, ModifiedPreceding);
     }
 
 

@@ -71,7 +71,7 @@ namespace QuantLib {
 
         /* Solver Setup ***************************************************/
         Date helpDate(process_->riskFreeRate()->referenceDate());
-        Date helpMaturity=helpDate+(maturityDaughter()-maturityMother())*Days;
+        Date helpMaturity = helpDate + (maturityDaughter() - maturityMother()) * CalendarDays;
         Real vol =process_->blackVolatility()->blackVol(helpMaturity,
                                                         strikeDaughter());
 

@@ -181,7 +181,7 @@ namespace QuantLib {
 
         auto years = (Natural)floor(length);
         auto days = (Natural)floor((length - years) * 365.0);
-        Date d = referenceDate() + Period(years, Years) + Period(days, Days);
+        Date d = referenceDate() + Period(years, Years) + Period(days, CalendarDays);
 
         return this->volatilityImpl(d, strike);
     }

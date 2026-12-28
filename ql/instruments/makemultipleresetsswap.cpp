@@ -50,7 +50,7 @@ namespace QuantLib {
             Natural settlDays =
                 settlementDays_ != Null<Natural>() ? settlementDays_ : iborIndex_->fixingDays();
             Date refDate = Settings::instance().evaluationDate();
-            startDate = cal.advance(cal.adjust(refDate), settlDays * Days);
+            startDate = cal.advance(cal.adjust(refDate), settlDays * BusinessDays);
             startDate = cal.advance(startDate, forwardStart_,
                                     forwardStart_.length() < 0 ? Preceding : Following);
         }

@@ -86,7 +86,7 @@ namespace QuantLib {
                 // date, even when it is not a business day (see issue #753)
                 const Calendar& settlementCalendar =
                     settlementCalendar_.empty() ? floatCalendar_ : settlementCalendar_;
-                spotDate = settlementCalendar.advance(refDate, settlementDays_ * Days);
+                spotDate = settlementCalendar.advance(refDate, settlementDays_ * BusinessDays);
             }
             startDate = spotDate+forwardStart_;
             if (forwardStart_.length()<0)

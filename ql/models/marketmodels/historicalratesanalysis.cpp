@@ -45,7 +45,7 @@ namespace QuantLib {
 
         auto cal = indexes[0]->fixingCalendar();
         // start with a valid business date
-        auto currentDate = cal.advance(startDate, 1*Days, Following);
+        auto currentDate = cal.advance(startDate, 1 * BusinessDays, Following);
         bool isFirst = true;
         // Loop over the historical dataset
         for (; currentDate<=endDate;

@@ -65,7 +65,8 @@ namespace QuantLib {
                        "XCCY instrument tenor should not be smaller than coupon frequency.");
 
             Date referenceDate = calendar.adjust(evaluationDate);
-            Date earliestDate = calendar.advance(referenceDate, fixingDays * Days, convention);
+            Date earliestDate =
+                calendar.advance(referenceDate, fixingDays * BusinessDays, convention);
             Date maturity = earliestDate + tenor;
             return MakeSchedule()
                 .from(earliestDate)
@@ -179,8 +180,10 @@ namespace QuantLib {
         // exchange settles together with the final coupon.  advance() with
         // zero days reduces to adjust(), preserving the default behaviour.
         Integer exchangeLag = paymentLagOnNotionalExchanges_ ? paymentLag_ : 0;
-        initialNotionalExchangeDate_ = calendar_.advance(earliestDate_, exchangeLag, Days, convention_);
-        finalNotionalExchangeDate_   = calendar_.advance(maturityDate_, exchangeLag, Days, convention_);
+        initialNotionalExchangeDate_ =
+            calendar_.advance(earliestDate_, exchangeLag, BusinessDays, convention_);
+        finalNotionalExchangeDate_ =
+            calendar_.advance(maturityDate_, exchangeLag, BusinessDays, convention_);
 
         Date lastPaymentDate =
             std::max(firstLeg.back()->date(),

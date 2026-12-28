@@ -51,7 +51,7 @@ namespace QuantLib {
         } else {
             Date referenceDate = Settings::instance().evaluationDate();
             Date spotDate = calendar_.advance(referenceDate,
-                                              fixingDays_*Days);
+                                              fixingDays_*BusinessDays);
             startDate = spotDate+forwardStart_;
         }
 

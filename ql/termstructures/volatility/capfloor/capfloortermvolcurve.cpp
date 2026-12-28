@@ -126,7 +126,7 @@ namespace QuantLib {
                    "mismatch between number of option tenors (" <<
                    nOptionTenors_ << ") and number of volatilities (" <<
                    vols_.size() << ")");
-        QL_REQUIRE(optionTenors_[0]>0*Days,
+        QL_REQUIRE(optionTenors_[0] > 0 * CalendarDays,
                    "negative first option tenor: " << optionTenors_[0]);
         for (Size i=1; i<nOptionTenors_; ++i)
             QL_REQUIRE(optionTenors_[i]>optionTenors_[i-1],

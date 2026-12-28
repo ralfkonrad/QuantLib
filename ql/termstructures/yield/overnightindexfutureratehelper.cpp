@@ -114,7 +114,7 @@ namespace QuantLib {
             if (today > valueDate) {
                 start = calendar.adjust(today);
                 if (start < maturityDate && index->hasHistoricalFixing(start))
-                    start = std::min(calendar.advance(start, 1, Days), maturityDate);
+                    start = std::min(calendar.advance(start, 1, BusinessDays), maturityDate);
             }
             if (start >= maturityDate) {
                 // fully fixed
@@ -138,7 +138,7 @@ namespace QuantLib {
             Date d1 = valueDate;
             Date fixingDate = calendar.adjust(d1, Preceding);
             while (d1 < maturityDate) {
-                Date d2 = calendar.advance(d1, 1, Days);
+                Date d2 = calendar.advance(d1, 1, BusinessDays);
                 bool forecast = fixingDate > today ||
                     (fixingDate == today && !index->hasHistoricalFixing(fixingDate));
                 if (forecast) {

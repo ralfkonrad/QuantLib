@@ -494,7 +494,7 @@ namespace QuantLib {
 
             const Volatility vol = std::sqrt(variance/tv);
 
-            const Date tomorrow = refDate + Period(1, Days);
+            const Date tomorrow = refDate + Period(1, CalendarDays);
             const Time dtq = qdc.yearFraction(refDate, exerciseDate)
                     - qdc.yearFraction(tomorrow,  exerciseDate);
             const Time dtr = rdc.yearFraction(refDate, exerciseDate)

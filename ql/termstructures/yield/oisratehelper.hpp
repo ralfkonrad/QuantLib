@@ -51,7 +51,7 @@ namespace QuantLib {
           BusinessDayConvention paymentConvention = Following,
           Frequency paymentFrequency = Annual,
           Calendar paymentCalendar = Calendar(),
-          const Period& forwardStart = 0 * Days,
+          const Period& forwardStart = 0 * CalendarDays,
           const std::variant<Spread, Handle<Quote>>& overnightSpread = Spread(0.0),
           Pillar::Choice pillar = Pillar::LastRelevantDate,
           Date customPillarDate = Date(),

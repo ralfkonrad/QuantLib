@@ -51,7 +51,7 @@ namespace QuantLib {
         MakeOIS(const Period& swapTenor,
                 const ext::shared_ptr<OvernightIndex>& overnightIndex,
                 Rate fixedRate,
-                const Period& fwdStart = 0*Days);
+                const Period& fwdStart = 0 * CalendarDays);
 
         operator OvernightIndexedSwap() const;
         operator ext::shared_ptr<OvernightIndexedSwap>() const ;
@@ -115,7 +115,7 @@ namespace QuantLib {
         Period swapTenor_;
         ext::shared_ptr<OvernightIndex> overnightIndex_;
         Rate fixedRate_ = Null<Rate>();
-        Period forwardStart_ = 0*Days;
+        Period forwardStart_ = 0 * CalendarDays;
 
         Natural settlementDays_ = Null<Natural>();
         Date effectiveDate_, terminationDate_;

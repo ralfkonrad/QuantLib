@@ -63,12 +63,12 @@ namespace QuantLib {
         //! we do NOT provide a time version.
         Volatility volatility(const Date& maturityDate,
                               Rate strike,
-                              const Period &obsLag = Period(-1,Days),
+                              const Period& obsLag = Period(-1, CalendarDays),
                               bool extrapolate = false) const;
         //! returns the volatility for a given option tenor and strike rate
         Volatility volatility(const Period& optionTenor,
                               Rate strike,
-                              const Period &obsLag = Period(-1,Days),
+                              const Period& obsLag = Period(-1, CalendarDays),
                               bool extrapolate = false) const;
         /*! Returns the volatility for a given time and strike rate. No adjustments
           due to lags and interpolation are applied to the input time. */
@@ -92,12 +92,12 @@ namespace QuantLib {
          */
         virtual Volatility totalVariance(const Date& exerciseDate,
                                          Rate strike,
-                                         const Period &obsLag = Period(-1,Days),
+                                         const Period& obsLag = Period(-1, CalendarDays),
                                          bool extrapolate = false) const;
         //! returns the total integrated variance for a given option tenor and strike rate
         virtual Volatility totalVariance(const Period& optionTenor,
                                          Rate strike,
-                                         const Period &obsLag = Period(-1,Days),
+                                         const Period& obsLag = Period(-1, CalendarDays),
                                          bool extrapolate = false) const;
 
         //! The TS observes with a lag that is usually different from the
@@ -109,7 +109,7 @@ namespace QuantLib {
         virtual Date baseDate() const;
         //! base date will be in the past because of observation lag
         virtual Time timeFromBase(const Date &date,
-                                  const Period& obsLag = Period(-1,Days)) const;
+                                  const Period& obsLag = Period(-1,CalendarDays)) const;
         //@}
 
         //! \name Limits

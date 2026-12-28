@@ -109,13 +109,15 @@ namespace QuantLib {
         }
         Date refStart, start, refEnd, end;
         Date exCouponDate;
-        Date lastPaymentDate = paymentCalendar.advance(schedule.date(n), paymentLag, Days, paymentAdj);
+        Date lastPaymentDate =
+            paymentCalendar.advance(schedule.date(n), paymentLag, BusinessDays, paymentAdj);
 
         for (Size i=0; i<n; ++i) {
             refStart = start = schedule.date(i);
             refEnd   =   end = schedule.date(i+1);
             Date paymentDate =
-                isZero ? lastPaymentDate : paymentCalendar.advance(end, paymentLag, Days, paymentAdj);
+                isZero ? lastPaymentDate :
+                         paymentCalendar.advance(end, paymentLag, BusinessDays, paymentAdj);
             if (i==0   && (schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i+1))) {
                 BusinessDayConvention bdc = schedule.businessDayConvention();
                 refStart = detail::advanceByTenor(calendar, end, -schedule.tenor(), bdc);

@@ -67,7 +67,8 @@ namespace QuantLib {
                    << ") later than or equal to maturity date ("
                    << maturityDate << ")");
 
-        paymentDate_ = paymentCalendar.advance(maturityDate, paymentDelay, Days, paymentConvention);
+        paymentDate_ =
+            paymentCalendar.advance(maturityDate, paymentDelay, BusinessDays, paymentConvention);
 
         legs_[1].push_back(compoundedSubPeriodicCoupon(paymentDate_, startDate, maturityDate,
                                                        baseNominal_, iborIndex_));

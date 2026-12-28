@@ -64,7 +64,7 @@ namespace QuantLib {
 
         // data has correct properties (positive, monotonic)?
         for(Size j = 0; j <cfMaturities_.size(); j++) {
-            QL_REQUIRE( cfMaturities[j] > Period(0,Days), "non-positive maturities");
+            QL_REQUIRE(cfMaturities[j] > Period(0, CalendarDays), "non-positive maturities");
             if(j>0) {
                 QL_REQUIRE( cfMaturities[j] > cfMaturities[j-1],
                             "non-increasing maturities");

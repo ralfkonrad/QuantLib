@@ -45,7 +45,7 @@ FxReset FxResetConvention::reset(const Date& valueDate) const {
     QL_REQUIRE(fixingDays_ == 0 || !fixingCalendar_.empty(),
                "an FX reset fixing calendar is required when fixing days are non-zero");
     Date fixingDate = fixingDays_ == 0 ? valueDate :
-        fixingCalendar_.advance(valueDate, -static_cast<Integer>(fixingDays_), Days);
+        fixingCalendar_.advance(valueDate, -static_cast<Integer>(fixingDays_), BusinessDays);
     return FxReset(fixingDate, valueDate);
 }
 
@@ -54,7 +54,7 @@ Date FxResetConvention::valueDate(const Date& fixingDate) const {
     QL_REQUIRE(fixingDays_ == 0 || !fixingCalendar_.empty(),
                "an FX reset fixing calendar is required when fixing days are non-zero");
     return fixingDays_ == 0 ? fixingDate :
-        fixingCalendar_.advance(fixingDate, static_cast<Integer>(fixingDays_), Days);
+        fixingCalendar_.advance(fixingDate, static_cast<Integer>(fixingDays_), BusinessDays);
 }
 
 DiscountingFxResetPricer::DiscountingFxResetPricer(

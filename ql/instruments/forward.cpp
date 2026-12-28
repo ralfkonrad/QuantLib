@@ -47,7 +47,7 @@ namespace QuantLib {
 
     Date Forward::settlementDate() const {
         Date d = calendar_.advance(Settings::instance().evaluationDate(),
-                                   settlementDays_, Days);
+                                   settlementDays_, BusinessDays);
         return std::max(d,valueDate_);
     }
 

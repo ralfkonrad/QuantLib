@@ -68,7 +68,7 @@ namespace QuantLib {
         const auto& history = overnightIndex_->timeSeries();
         Real fwd;
         while (d1 < maturityDate_) {
-            Date d2 = calendar.advance(d1, 1, Days);
+            Date d2 = calendar.advance(d1, 1, BusinessDays);
             if (fixingDate < today) {
                 fwd = history[fixingDate];
                 QL_REQUIRE(fwd != Null<Real>(),
@@ -112,7 +112,7 @@ namespace QuantLib {
                 Real r = history[fixingDate];
                 QL_REQUIRE(r != Null<Real>(),
                            "missing rate on " << fixingDate << " for index " << overnightIndex_->name());
-                Date d2 = calendar.advance(d1, 1, Days);
+                Date d2 = calendar.advance(d1, 1, BusinessDays);
                 // The rate is accrued starting from d1 even when the fixing date is earlier.
                 // We can't get to the maturity date inside this loop,
                 // so we don't need to cap d2 like we do in averagedRate above.
@@ -124,7 +124,7 @@ namespace QuantLib {
         if (today >= valueDate_ && today < maturityDate_) {
             Real r = overnightIndex_->timeSeries()[today];
             if (r != Null<Real>()) {
-                Date tomorrow = calendar.advance(today, 1, Days);
+                Date tomorrow = calendar.advance(today, 1, BusinessDays);
                 Date accrualEnd = std::min(tomorrow, maturityDate_);
                 prod *= 1 + r * dayCounter.yearFraction(today, accrualEnd);
                 forwardDiscountStart = accrualEnd;

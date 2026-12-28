@@ -206,7 +206,7 @@ namespace QuantLib {
         SwapRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                        const ext::shared_ptr<SwapIndex>& swapIndex,
                        Handle<Quote> spread = {},
-                       const Period& fwdStart = 0 * Days,
+                       const Period& fwdStart = 0 * CalendarDays,
                        // exogenous discounting curve
                        Handle<YieldTermStructure> discountingCurve = {},
                        Pillar::Choice pillar = Pillar::LastRelevantDate,
@@ -225,7 +225,7 @@ namespace QuantLib {
                        // floating leg
                        const ext::shared_ptr<IborIndex>& iborIndex,
                        Handle<Quote> spread = {},
-                       const Period& fwdStart = 0 * Days,
+                       const Period& fwdStart = 0 * CalendarDays,
                        // exogenous discounting curve
                        Handle<YieldTermStructure> discountingCurve = {},
                        Natural settlementDays = Null<Natural>(),

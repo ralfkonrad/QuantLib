@@ -765,7 +765,7 @@ namespace QuantLib {
                 read only)
                 */
                 return dts_->defaultProbability(curveRef_ +
-                    Period(static_cast<Integer>(t), Days), true) - pd_;
+                    Period(static_cast<Integer>(t), CalendarDays), true) - pd_;
             }
           private:
             const Handle<DefaultProbabilityTermStructure> dts_;
@@ -866,7 +866,7 @@ namespace QuantLib {
               event time)
             */
             Date today = Settings::instance().evaluationDate();
-            Date maxHorizonDate = today  + Period(this->maxHorizon_, Days);
+            Date maxHorizonDate = today + Period(this->maxHorizon_, CalendarDays);
 
             const ext::shared_ptr<Pool>& pool = this->basket_->pool();
             for(Size iName=0; iName < this->basket_->size(); ++iName)//use'live'

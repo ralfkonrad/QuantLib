@@ -83,7 +83,7 @@ namespace QuantLib {
                                                 bool extrapolate) const {
 
         Period useLag = obsLag;
-        if (obsLag==Period(-1,Days)) {
+        if (obsLag.length() == -1 && detail::isDayUnit(obsLag.units())) {
             useLag = observationLag();
         }
 
@@ -117,7 +117,7 @@ namespace QuantLib {
     Time CPIVolatilitySurface::timeFromBase(const Date& maturityDate,
                                             const Period& obsLag) const {
         Period useLag = obsLag;
-        if (obsLag==Period(-1,Days)) {
+        if (obsLag.length() == -1 && detail::isDayUnit(obsLag.units())) {
             useLag = observationLag();
         }
 

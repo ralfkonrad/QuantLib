@@ -129,7 +129,7 @@ namespace QuantLib {
 
     Rate ZeroInflationTermStructure::zeroRate(const Date &d, bool extrapolate) const {
         QL_DEPRECATED_DISABLE_WARNING
-        return zeroRate(d, Period(0, Days), false, extrapolate);
+        return zeroRate(d, Period(0, CalendarDays), false, extrapolate);
         QL_DEPRECATED_ENABLE_WARNING
     }
 
@@ -138,14 +138,14 @@ namespace QuantLib {
                                               bool extrapolate) const {
 
         Period useLag = instObsLag;
-        if (instObsLag == Period(-1,Days)) {
-            useLag = Period(0, Days);
+        if (instObsLag.length() == -1 && detail::isDayUnit(instObsLag.units())) {
+            useLag = Period(0, CalendarDays);
         }
 
         Rate zeroRate;
         if (forceLinearInterpolation) {
             std::pair<Date,Date> dd = inflationPeriod(d-useLag, frequency());
-            dd.second = dd.second + Period(1,Days);
+            dd.second = dd.second + Period(1, CalendarDays);
             Real dp = dd.second - dd.first;
             Real dt = (d-useLag) - dd.first;
             // if we are interpolating we only check the exact point
@@ -205,7 +205,7 @@ namespace QuantLib {
 
     Rate YoYInflationTermStructure::yoyRate(const Date &d, bool extrapolate) const {
         QL_DEPRECATED_DISABLE_WARNING
-        return yoyRate(d, Period(0, Days), false, extrapolate);
+        return yoyRate(d, Period(0, CalendarDays), false, extrapolate);
         QL_DEPRECATED_ENABLE_WARNING
     }
 
@@ -214,14 +214,14 @@ namespace QuantLib {
                                             bool extrapolate) const {
 
         Period useLag = instObsLag;
-        if (instObsLag == Period(-1,Days)) {
-            useLag = Period(0, Days);
+        if (instObsLag.length() == -1 && detail::isDayUnit(instObsLag.units())) {
+            useLag = Period(0, CalendarDays);
         }
 
         Rate yoyRate;
         if (forceLinearInterpolation) {
             std::pair<Date,Date> dd = inflationPeriod(d-useLag, frequency());
-            dd.second = dd.second + Period(1,Days);
+            dd.second = dd.second + Period(1, CalendarDays);
             Real dp = dd.second - dd.first;
             Real dt = (d-useLag) - dd.first;
             // if we are interpolating we only check the exact point

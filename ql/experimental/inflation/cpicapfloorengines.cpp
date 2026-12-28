@@ -85,13 +85,15 @@ namespace QuantLib {
                 // linear interpolation will be very close
                 Real priceEnd = 0.0;
                 if (arguments_.type == Option::Call) {
-                    priceEnd = priceSurf_->capPrice((dd.second+Period(1,Days)), arguments_.strike);
+                    priceEnd = priceSurf_->capPrice((dd.second + Period(1, CalendarDays)),
+                                                    arguments_.strike);
                 } else {
-                    priceEnd = priceSurf_->floorPrice((dd.second+Period(1,Days)), arguments_.strike);
+                    priceEnd = priceSurf_->floorPrice((dd.second + Period(1, CalendarDays)),
+                                                      arguments_.strike);
                 }
 
                 npv = priceStart + (priceEnd - priceStart) * (effectiveMaturity - dd.first)
-                / ( (dd.second+Period(1,Days)) - dd.first); // can't get to next period'
+                / ( (dd.second+Period(1,CalendarDays)) - dd.first); // can't get to next period'
             }
 
         }

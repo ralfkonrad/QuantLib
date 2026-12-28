@@ -74,7 +74,7 @@ namespace QuantLib {
         NorthAmericaCorpDefaultKey(const Currency& currency,
                                    Seniority sen,
                                    Period graceFailureToPay =
-                                       Period(30, Days),
+                                       Period(30, CalendarDays),
                                    Real amountFailure = 1.e6,
                                    Restructuring::Type resType =
                                                            Restructuring::CR);

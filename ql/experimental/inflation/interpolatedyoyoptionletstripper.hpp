@@ -121,7 +121,7 @@ namespace QuantLib {
         // shortest time available from price surface
         dvec_[0] = surf_->baseDate();
         dvec_[1] = surf_->minMaturity() +
-                   Period(7, Days);
+                   Period(7, CalendarDays);
         tvec_[0] = surf_->dayCounter().yearFraction(surf_->referenceDate(),
                                                     dvec_[0] );
         tvec_[1] = surf_->dayCounter().yearFraction(surf_->referenceDate(),

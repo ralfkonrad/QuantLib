@@ -163,7 +163,7 @@ namespace QuantLib {
       //   arguments_.legs[1][0])->index()->tenor();
 
       Period baseSwapsTenor(arguments_.fixedPayDates.back().serialNumber() 
-	    - swapletStart.serialNumber(), Days);
+	    - swapletStart.serialNumber(), CalendarDays);
       ext::shared_ptr<VanillaSwap> swaplet = MakeVanillaSwap(
         baseSwapsTenor,
         swapIndex)

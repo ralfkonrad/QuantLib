@@ -38,11 +38,11 @@ namespace QuantLib {
     Date yearFractionToDate(
         const DayCounter& dayCounter, const Date& referenceDate, Time t) {
         Date guessDate = referenceDate
-            + Period(boost::numeric_cast<Integer>(round(t * 365.25)), Days);
+            + Period(boost::numeric_cast<Integer>(round(t * 365.25)), CalendarDays);
         Time guessTime = dayCounter.yearFraction(referenceDate, guessDate);
 
         guessDate += Period(boost::numeric_cast<Integer>(
-            round((t - guessTime)*365.25)), Days);
+            round((t - guessTime)*365.25)), CalendarDays);
         guessTime = dayCounter.yearFraction(referenceDate, guessDate);
 
         if (close_enough(guessTime, t))
@@ -54,7 +54,7 @@ namespace QuantLib {
         const Time compT = t + searchDirection*500*QL_EPSILON;
 
         Date nextDate;
-        for (TimeUnit u: {Years, Months, Days}) {
+        for (TimeUnit u : {Years, Months, CalendarDays}) {
             while (searchDirection*(
                 dayCounter.yearFraction(
                     referenceDate,
@@ -79,7 +79,7 @@ namespace QuantLib {
 
         if (linearInTime) {
             const Time dtPerDay = searchDirection * dayCounter.yearFraction(
-                guessDate, guessDate + Period(searchDirection, Days));
+                guessDate, guessDate + Period(searchDirection, CalendarDays));
 
             const Time dt = t - guessTime;
 
@@ -91,11 +91,13 @@ namespace QuantLib {
         }
 #endif
         if (close_enough(guessTime, t)
-                || std::abs(dayCounter.yearFraction(referenceDate, guessDate + Period(searchDirection, Days)) - compT) >
+                || std::abs(dayCounter.yearFraction(
+                                referenceDate,
+                                guessDate + Period(searchDirection, CalendarDays)) - compT) >
                     std::abs(guessTime - compT))
             return guessDate;
         else
-            return guessDate + Period(searchDirection, Days);
+            return guessDate + Period(searchDirection, CalendarDays);
     }
 
     Date roundToDayStart(const Date& d) {
@@ -103,7 +105,7 @@ namespace QuantLib {
         const Date m(d.dayOfMonth(), d.month(), d.year());
 
         if (d.fractionOfDay() >= 0.5)
-            return m + Period(1, Days);
+            return m + Period(1, CalendarDays);
         else
             return m;
 #else

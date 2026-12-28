@@ -75,8 +75,11 @@ namespace QuantLib {
 
         std::pair<Integer,Integer> daysMinMax(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case CalendarDays:
+              case detail::legacyDays: // might come from users or from Period(Daily)
                 return std::make_pair(p.length(), p.length());
+              case BusinessDays:
+                QL_FAIL("cannot compare " << p << " with other periods without a calendar");
               case Weeks:
                 return std::make_pair(7*p.length(), 7*p.length());
               case Months:
@@ -106,7 +109,11 @@ namespace QuantLib {
             try {
                 for(Integer i=lowRatio; i <= highRatio; ++i) {
                     Period testPeriod = subPeriod * i;
-                    if(testPeriod == superPeriod) {
+                    // Legacy and calendar days are the same here, but can't be compared
+                    bool bothInDays = detail::isDayUnit(testPeriod.units()) &&
+                                      detail::isDayUnit(superPeriod.units());
+                    if(bothInDays ? testPeriod.length() == superPeriod.length()
+                                  : testPeriod == superPeriod) {
                         numSubPeriods = i;
                         return true;
                     }

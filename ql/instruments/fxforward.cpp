@@ -75,7 +75,7 @@ namespace QuantLib {
 
     Date FxForward::settlementDate() const {
         return paymentCalendar_.advance(Settings::instance().evaluationDate(),
-                                        settlementDays_, Days);
+                                        settlementDays_, BusinessDays);
     }
 
     void FxForward::setupArguments(PricingEngine::arguments* args) const {

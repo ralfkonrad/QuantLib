@@ -110,7 +110,7 @@ namespace QuantLib {
               event time)
             */
             Date today = Settings::instance().evaluationDate();
-            Date maxHorizonDate = today  + Period(this->maxHorizon_, Days);
+            Date maxHorizonDate = today + Period(this->maxHorizon_, CalendarDays);
 
             const ext::shared_ptr<Pool>& pool = this->basket_->pool();
             for(Size iName=0; iName < this->basket_->size(); ++iName)//use'live'
@@ -204,7 +204,7 @@ namespace QuantLib {
                 the RR value*/
                 Date today = Settings::instance().evaluationDate();
                 Date eventDate = today+Period(static_cast<Integer>(dateSTride), 
-                    Days);
+                    CalendarDays);
                 if(eventDate<dfts->referenceDate()) 
                     eventDate = dfts->referenceDate();
                 Real latentRRVarSample = 
