@@ -45,7 +45,7 @@ namespace QuantLib {
                     NZDCurrency(), NewZealand(),
                     ModifiedFollowing, true,
                     Actual365Fixed(), h) {
-            QL_REQUIRE(this->tenor().units() != Days,
+            QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                        "for daily tenors (" << this->tenor() <<
                        ") dedicated DailyTenor constructor must be used");
         }

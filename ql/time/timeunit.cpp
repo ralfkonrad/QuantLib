@@ -33,7 +33,11 @@ namespace QuantLib {
                 return out << "Months";
             case Weeks:
                 return out << "Weeks";
-            case Days:
+            case BusinessDays:
+                return out << "BusinessDays";
+            case CalendarDays:
+                return out << "CalendarDays";
+            case detail::legacyDays: // might still be passed by users
                 return out << "Days";
             case Hours:
                 return out << "Hours";

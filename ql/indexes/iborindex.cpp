@@ -79,7 +79,7 @@ namespace QuantLib {
                                    const Calendar& fixCal,
                                    const DayCounter& dc,
                                    const Handle<YieldTermStructure>& h)
-   : IborIndex(familyName, 1*Days, settlementDays, curr,
+   : IborIndex(familyName, 1*BusinessDays, settlementDays, curr,
                fixCal, Following, false, dc, h) {}
 
     ext::shared_ptr<IborIndex> OvernightIndex::clone(

@@ -651,6 +651,44 @@ BOOST_AUTO_TEST_CASE(todaysDate) {
                         << ", expected " << expected);
 }
 
+BOOST_AUTO_TEST_CASE(testArithmeticWithExplicitDays) {
+    BOOST_TEST_MESSAGE("Testing date arithmetic with business and calendar days...");
+
+    const Date friday(5, January, 2024);
+
+    BOOST_CHECK_EQUAL(friday + 2 * CalendarDays, Date(7, January, 2024));
+    BOOST_CHECK_EQUAL(friday - 5 * CalendarDays, Date(31, December, 2023));
+
+    Date d = friday;
+    d += 7 * CalendarDays;
+    BOOST_CHECK_EQUAL(d, friday + 1 * Weeks);
+    d -= 7 * CalendarDays;
+    BOOST_CHECK_EQUAL(d, friday);
+
+    // dates know nothing about holidays
+    const ExpectedErrorMessage needsCalendar("needs a calendar");
+    BOOST_CHECK_EXCEPTION(friday + 2 * BusinessDays, Error, needsCalendar);
+    BOOST_CHECK_EXCEPTION(friday - 2 * BusinessDays, Error, needsCalendar);
+    BOOST_CHECK_EXCEPTION(d += 2 * BusinessDays, Error, needsCalendar);
+    BOOST_CHECK_EXCEPTION(d -= 2 * BusinessDays, Error, needsCalendar);
+    BOOST_CHECK_EQUAL(d, friday);
+}
+
+// Days is deprecated, but must keep working until it is removed.  The
+// case below can be removed together with it.
+QL_DEPRECATED_DISABLE_WARNING
+
+BOOST_AUTO_TEST_CASE(testArithmeticWithLegacyDays) {
+    BOOST_TEST_MESSAGE("Testing that legacy days are still calendar days in date arithmetic...");
+
+    const Date friday(5, January, 2024);
+
+    for (Integer n = -400; n <= 400; ++n)
+        BOOST_CHECK_EQUAL(friday + n * Days, friday + n * CalendarDays);
+}
+
+QL_DEPRECATED_ENABLE_WARNING
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -29,7 +29,9 @@ namespace QuantLib {
 
         BusinessDayConvention BiborConvention(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return Following;
               case Months:
@@ -42,7 +44,9 @@ namespace QuantLib {
 
         bool BiborEOM(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return false;
               case Months:
@@ -62,7 +66,7 @@ namespace QuantLib {
                 THBCurrency(), Thailand(),
                 BiborConvention(tenor), BiborEOM(tenor),
                 Actual365Fixed(), h) {
-        QL_REQUIRE(this->tenor().units()!=Days,
+        QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                    "for daily tenors (" << this->tenor() <<
                    ") dedicated DailyTenor constructor must be used");
     }

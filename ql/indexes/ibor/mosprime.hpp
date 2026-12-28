@@ -43,7 +43,7 @@ namespace QuantLib {
 	public:
 		explicit Mosprime(const Period& tenor,
                           const Handle<YieldTermStructure>& h = {})
-			: IborIndex("MOSPRIME", tenor, (tenor == 1 * Days ? 0 : 1), RUBCurrency(),
+			: IborIndex("MOSPRIME", tenor, (detail::isOvernightTenor(tenor) ? 0 : 1), RUBCurrency(),
 				Russia(), ModifiedFollowing, false,
 				ActualActual(ActualActual::ISDA), h) {}
 	};

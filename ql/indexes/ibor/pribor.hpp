@@ -45,7 +45,7 @@ namespace QuantLib {
 	public:
 		explicit Pribor(const Period& tenor,
                         const Handle<YieldTermStructure>& h = {})
-			: IborIndex("PRIBOR", tenor, (tenor == 1 * Days ? 0 : 2), CZKCurrency(),
+			: IborIndex("PRIBOR", tenor, (detail::isOvernightTenor(tenor) ? 0 : 2), CZKCurrency(),
 				CzechRepublic(), ModifiedFollowing, false,
 				Actual360(), h) {}
 	};

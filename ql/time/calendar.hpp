@@ -139,8 +139,18 @@ namespace QuantLib {
         */
         Date adjust(const Date&,
                     BusinessDayConvention convention = Following) const;
-        /*! Advances the given date of the given number of business days and
+        /*! Advances the given date by the given number of time units and
             returns the result.
+
+            BusinessDays are counted according to this calendar, and
+            the result is always a business day.  With any other unit,
+            including CalendarDays, holidays are counted as well and
+            the resulting date is adjusted according to the given
+            convention.
+
+            The deprecated Days are the same as BusinessDays here, but
+            are calendar days when added to a Date.
+
             \note The input date is not modified.
         */
         Date advance(const Date&,

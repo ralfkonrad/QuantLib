@@ -62,6 +62,7 @@
 #include <ql/time/calendars/newzealand.hpp>
 #include <ql/time/calendars/norway.hpp>
 #include <ql/time/calendars/northmacedonia.hpp>
+#include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/calendars/philippines.hpp>
 #include <ql/time/calendars/poland.hpp>
 #include <ql/time/calendars/russia.hpp>
@@ -4424,9 +4425,9 @@ BOOST_AUTO_TEST_CASE(testStartOfMonth) {
         if (som.month() != counter.month())
             BOOST_FAIL("\n  " << som << " is not in the same month as " << counter);
         // Check that previous business day is in a different month
-        if (c.advance(som, -1, Days, Unadjusted).month() == som.month())
-            BOOST_FAIL("\n  " << c.advance(som, -1, Days, Unadjusted) << " is in the same month as "
-                              << som);
+        if (c.advance(som, -1, BusinessDays, Unadjusted).month() == som.month())
+            BOOST_FAIL("\n  " << c.advance(som, -1, BusinessDays, Unadjusted)
+                              << " is in the same month as " << som);
         counter = counter + 1;
     }
 }
@@ -4449,9 +4450,9 @@ BOOST_AUTO_TEST_CASE(testEndOfMonth) {
         if (eom.month() != counter.month())
             BOOST_FAIL("\n  " << eom << " is not in the same month as " << counter);
         // Check that next business day is in a different month
-        if (c.advance(eom, 1, Days, Unadjusted).month() == eom.month())
-            BOOST_FAIL("\n  " << c.advance(eom, 1, Days, Unadjusted) << " is in the same month as "
-                              << eom);
+        if (c.advance(eom, 1, BusinessDays, Unadjusted).month() == eom.month())
+            BOOST_FAIL("\n  " << c.advance(eom, 1, BusinessDays, Unadjusted)
+                              << " is in the same month as " << eom);
         counter = counter + 1;
     }
 }
@@ -5772,6 +5773,77 @@ BOOST_AUTO_TEST_CASE(testIndia) {
     for (const Date& date : historical)
         BOOST_CHECK_MESSAGE(c.isHoliday(date), date);
 }
+
+BOOST_AUTO_TEST_CASE(testAdvanceByBusinessDays) {
+    BOOST_TEST_MESSAGE("Testing advancing dates by business days...");
+
+    const Calendar calendar = TARGET();
+
+    const Date friday(5, January, 2024);
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2 * BusinessDays), Date(9, January, 2024));
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2, BusinessDays), Date(9, January, 2024));
+    BOOST_CHECK_EQUAL(calendar.advance(Date(8, January, 2024), -1 * BusinessDays), friday);
+
+    // the result is a business day already, so the convention doesn't matter
+    for (auto c : {Following, ModifiedFollowing, Preceding, ModifiedPreceding, Unadjusted})
+        BOOST_CHECK_EQUAL(calendar.advance(friday, 1 * BusinessDays, c), Date(8, January, 2024));
+
+    // Good Friday and Easter Monday are skipped, too
+    const Date thursday(28, March, 2024), tuesday(2, April, 2024);
+    BOOST_CHECK_EQUAL(calendar.advance(thursday, 1 * BusinessDays), tuesday);
+    BOOST_CHECK_EQUAL(calendar.advance(tuesday, -1 * BusinessDays), thursday);
+
+    // all days are business days
+    BOOST_CHECK_EQUAL(NullCalendar().advance(friday, 2 * BusinessDays), Date(7, January, 2024));
+}
+
+BOOST_AUTO_TEST_CASE(testAdvanceByCalendarDays) {
+    BOOST_TEST_MESSAGE("Testing advancing dates by calendar days...");
+
+    const Calendar calendar = TARGET();
+
+    const Date friday(5, January, 2024), sunday(7, January, 2024), monday(8, January, 2024);
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2 * CalendarDays, Following), monday);
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2, CalendarDays, Following), monday);
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2 * CalendarDays, Preceding), friday);
+    BOOST_CHECK_EQUAL(calendar.advance(friday, 2 * CalendarDays, Unadjusted), sunday);
+    BOOST_CHECK_EQUAL(calendar.advance(monday, -1 * CalendarDays, Following), monday);
+    BOOST_CHECK_EQUAL(calendar.advance(monday, -1 * CalendarDays, Preceding), friday);
+
+    // seven calendar days and one week are the same period and must
+    // yield the same date
+    for (Date d(1, January, 2024); d <= Date(31, December, 2024); ++d) {
+        for (auto c : {Following, ModifiedFollowing, Preceding, ModifiedPreceding, Unadjusted}) {
+            for (Integer n : {-2, -1, 1, 2}) {
+                BOOST_CHECK_EQUAL(calendar.advance(d, 7 * n * CalendarDays, c),
+                                  calendar.advance(d, n * Weeks, c));
+                BOOST_CHECK_EQUAL(calendar.advance(d, n * CalendarDays, c),
+                                  calendar.adjust(d + n, c));
+            }
+        }
+    }
+}
+
+// Days is deprecated, but must keep working until it is removed.  The
+// case below can be removed together with it.
+QL_DEPRECATED_DISABLE_WARNING
+
+BOOST_AUTO_TEST_CASE(testAdvanceByLegacyDays) {
+    BOOST_TEST_MESSAGE("Testing that legacy days are still business days when advancing dates...");
+
+    const Calendar calendar = TARGET();
+
+    for (Date d(1, January, 2024); d <= Date(31, December, 2024); ++d) {
+        for (auto c : {Following, ModifiedFollowing, Preceding, ModifiedPreceding, Unadjusted}) {
+            for (Integer n = -7; n <= 7; ++n) {
+                BOOST_CHECK_EQUAL(calendar.advance(d, n * Days, c),
+                                  calendar.advance(d, n * BusinessDays, c));
+            }
+        }
+    }
+}
+
+QL_DEPRECATED_ENABLE_WARNING
 
 BOOST_AUTO_TEST_SUITE_END()
 

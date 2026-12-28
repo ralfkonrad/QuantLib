@@ -69,21 +69,36 @@ namespace QuantLib {
         Size iPos = str.find_first_of("DdWwMmYy");
         QL_REQUIRE(iPos==str.length()-1, "unknown '" <<
                    str.substr(str.length()-1, str.length()) << "' unit");
-        TimeUnit units = Days;
+        // 'D' alone doesn't say what kind of days it means; see the header
+        TimeUnit units = detail::legacyDays;
         char abbr = static_cast<char>(std::toupper(str[iPos]));
-        if      (abbr == 'D') units = Days;
-        else if (abbr == 'W') units = Weeks;
+        if (abbr == 'W')
+            units = Weeks;
         else if (abbr == 'M') units = Months;
         else if (abbr == 'Y') units = Years;
 
         Size nPos = str.find_first_of("-+0123456789");
         QL_REQUIRE(nPos<iPos, "no numbers of " << units << " provided");
+        const std::string number(str.substr(nPos, iPos - nPos));
         Integer n;
+        Size parsed;
         try {
-            n = std::stoi(std::string(str.substr(nPos,iPos)));
+            n = std::stoi(number, &parsed);
         } catch (std::exception& e) {
             QL_FAIL("unable to parse the number of units of " << units <<
                     " in '" << str << "'. Error:" << e.what());
+        }
+
+        // whatever is left must be the first letter of BD or CD
+        const Size qPos = number.find_first_not_of(" \t\n\v\f\r", parsed);
+        if (qPos != std::string::npos) {
+            const std::string qualifier = number.substr(qPos);
+            if (abbr == 'D' && (qualifier == "B" || qualifier == "b"))
+                units = BusinessDays;
+            else if (abbr == 'D' && (qualifier == "C" || qualifier == "c"))
+                units = CalendarDays;
+            else
+                QL_FAIL("unable to parse '" << str << "' as a period");
         }
 
         return {n, units};

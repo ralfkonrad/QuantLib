@@ -26,6 +26,18 @@
 
 namespace QuantLib {
 
+    namespace detail {
+
+        bool isOvernightTenor(const Period& tenor) {
+            if (tenor.length() != 1 || !isDayUnit(tenor.units()))
+                return false;
+            QL_REQUIRE(tenor.units() != CalendarDays,
+                       "overnight tenors must be given in business days");
+            return true;
+        }
+
+    }
+
     InterestRateIndex::InterestRateIndex(std::string familyName,
                                          const Period& tenor,
                                          Natural fixingDays,
@@ -41,7 +53,7 @@ namespace QuantLib {
 
         std::ostringstream out;
         out << familyName_;
-        if (tenor_ == 1*Days) {
+        if (detail::isOvernightTenor(tenor_)) {
             if (fixingDays_==0)
                 out << "ON";
             else if (fixingDays_==1)
@@ -49,7 +61,8 @@ namespace QuantLib {
             else if (fixingDays_==2)
                 out << "SN";
             else
-                out << io::short_period(tenor_);
+                // not "1BD"; past fixings are stored by name
+                out << "1D";
         } else {
             out << io::short_period(tenor_);
         }

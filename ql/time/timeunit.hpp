@@ -42,12 +42,34 @@ namespace QuantLib {
                     Minutes,
                     Seconds,
                     Milliseconds,
-					Microseconds
+                    Microseconds,
+                    BusinessDays, //!< days that are not holidays for a given calendar
+                    CalendarDays  //!< all days, holidays included
     };
 
     /*! \relates TimeUnit */
     std::ostream& operator<<(std::ostream&,
                              const TimeUnit&);
+
+    namespace detail {
+
+        /* The library must accept Days until it is removed, because
+           users might still pass it.  This constant is the only place
+           allowed to name it; code that has to handle it should use the
+           constant, say why, and otherwise use one of the units that
+           replace it.  When Days is removed, remove the constant and
+           whatever stops compiling.
+        */
+        QL_DEPRECATED_DISABLE_WARNING
+        inline constexpr TimeUnit legacyDays = Days;
+        QL_DEPRECATED_ENABLE_WARNING
+
+        //! whether the unit is some kind of day, no matter which
+        inline constexpr bool isDayUnit(TimeUnit unit) {
+            return unit == BusinessDays || unit == CalendarDays || unit == legacyDays;
+        }
+
+    }
 
 }
 

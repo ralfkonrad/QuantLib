@@ -27,9 +27,17 @@
 #include <ql/indexes/ibor/corra.hpp>
 #include <ql/indexes/ibor/custom.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
+#include <ql/indexes/ibor/eurlibor.hpp>
 #include <ql/indexes/ibor/krwcd.hpp>
+#include <ql/indexes/ibor/mosprime.hpp>
+#include <ql/indexes/ibor/pribor.hpp>
+#include <ql/indexes/ibor/robor.hpp>
+#include <ql/indexes/ibor/shibor.hpp>
 #include <ql/indexes/ibor/shir.hpp>
+#include <ql/indexes/ibor/sofr.hpp>
 #include <ql/indexes/ibor/sonia.hpp>
+#include <ql/indexes/ibor/usdlibor.hpp>
+#include <ql/indexes/ibor/wibor.hpp>
 #include <ql/instruments/makeois.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -141,10 +149,10 @@ BOOST_AUTO_TEST_CASE(testTenorNormalization) {
         BOOST_ERROR("12M index and 1Y index yield different names");
 
 
-    auto i6d = IborIndex("foo", 6*Days, 2, Currency(),
-                         TARGET(), Following, false, Actual360());
-    auto i7d = IborIndex("foo", 7*Days, 2, Currency(),
-                         TARGET(), Following, false, Actual360());
+    auto i6d =
+        IborIndex("foo", 6 * BusinessDays, 2, Currency(), TARGET(), Following, false, Actual360());
+    auto i7d =
+        IborIndex("foo", 7 * BusinessDays, 2, Currency(), TARGET(), Following, false, Actual360());
 
     Date testDate(28, April, 2023);
     Date maturity6d = i6d.maturityDate(testDate);
@@ -224,9 +232,9 @@ BOOST_AUTO_TEST_CASE(testCdiIndex) {
     auto forecast = cdi->forecastFixing(testFixingDate);
 
     DiscountFactor discountStart = ts->discount(testFixingDate);
-    DiscountFactor discountEnd = ts->discount(
-        Brazil(Brazil::Settlement).advance(testFixingDate, Period(1, Days)));
-    
+    DiscountFactor discountEnd =
+        ts->discount(Brazil(Brazil::Settlement).advance(testFixingDate, Period(1, BusinessDays)));
+
     auto approx = pow(discountStart / discountEnd, 252.0) - 1.0;
     QL_ASSERT(std::fabs(0.05127 - forecast) < 1e-5, "discrepancy in fixing forecast computation\n");
     QL_ASSERT(std::fabs(approx - forecast) < 1e-6, "discrepancy in fixing forecast computation with approximation\n");
@@ -242,7 +250,7 @@ BOOST_AUTO_TEST_CASE(testCdiClone) {
     const Handle<YieldTermStructure> replacementCurve(
         ext::make_shared<FlatForward>(today, 0.10, dayCounter));
     const Cdi original(originalCurve), expected(replacementCurve);
-    const Date fixingDate = original.fixingCalendar().advance(today, 1, Days);
+    const Date fixingDate = original.fixingCalendar().advance(today, 1, BusinessDays);
 
     const auto cloned = original.clone(replacementCurve);
     QL_CHECK_SMALL(cloned->fixing(fixingDate) - expected.fixing(fixingDate), 1.0e-12);
@@ -333,6 +341,89 @@ BOOST_AUTO_TEST_CASE(testBbswIndex) {
     // (HalfMonthModifiedFollowing would have rolled back to Friday 13 Aug 2027).
     BOOST_CHECK_EQUAL(bbsw6m->maturityDate(Date(15, February, 2027)),
                       Date(16, August, 2027));
+}
+
+namespace {
+
+    template <class Index>
+    void checkOvernightTenor(const std::string& name, Natural termFixingDays) {
+        const Index overnight(1 * BusinessDays);
+        BOOST_CHECK_EQUAL(overnight.name(), name);
+        BOOST_CHECK_EQUAL(overnight.fixingDays(), 0);
+
+        const Index term(1 * Weeks);
+        BOOST_CHECK_EQUAL(term.fixingDays(), termFixingDays);
+
+        // more likely a mistake than a request for an overnight index
+        BOOST_CHECK_EXCEPTION(Index(1 * CalendarDays), Error,
+                              ExpectedErrorMessage("overnight tenors"));
+
+        QL_DEPRECATED_DISABLE_WARNING
+        const Index legacy(1 * Days);
+        QL_DEPRECATED_ENABLE_WARNING
+        BOOST_CHECK_EQUAL(legacy.name(), name);
+        BOOST_CHECK_EQUAL(legacy.fixingDays(), 0);
+    }
+
+}
+
+BOOST_AUTO_TEST_CASE(testOvernightTenor) {
+    BOOST_TEST_MESSAGE("Testing that overnight tenors are recognized by term indexes...");
+
+    checkOvernightTenor<Wibor>("WIBORON Actual/365 (Fixed)", 2);
+    checkOvernightTenor<Pribor>("PRIBORON Actual/360", 2);
+    checkOvernightTenor<Robor>("ROBORON Actual/360", 2);
+    checkOvernightTenor<Mosprime>("MOSPRIMEON Actual/Actual (ISDA)", 1);
+    checkOvernightTenor<Shibor>("ShiborON Actual/360", 1);
+}
+
+BOOST_AUTO_TEST_CASE(testDailyTenorNames) {
+    BOOST_TEST_MESSAGE("Testing names of indexes with a tenor in days...");
+
+    const auto name = [](const Period& tenor, Natural fixingDays) {
+        return IborIndex("foo", tenor, fixingDays, Currency(), TARGET(), Following, false,
+                         Actual360())
+            .name();
+    };
+
+    // past fixings are stored by name, so these can't change
+    BOOST_CHECK_EQUAL(name(1 * BusinessDays, 0), "fooON Actual/360");
+    BOOST_CHECK_EQUAL(name(1 * BusinessDays, 1), "fooTN Actual/360");
+    BOOST_CHECK_EQUAL(name(1 * BusinessDays, 2), "fooSN Actual/360");
+    BOOST_CHECK_EQUAL(name(1 * BusinessDays, 3), "foo1D Actual/360");
+    BOOST_CHECK_EQUAL(name(6 * BusinessDays, 2), "foo6BD Actual/360");
+    BOOST_CHECK_EQUAL(name(6 * CalendarDays, 2), "foo6CD Actual/360");
+    BOOST_CHECK_THROW(name(1 * CalendarDays, 0), Error);
+
+    QL_DEPRECATED_DISABLE_WARNING
+    for (Natural n = 0; n < 4; ++n)
+        BOOST_CHECK_EQUAL(name(1 * Days, n), name(1 * BusinessDays, n));
+    BOOST_CHECK_EQUAL(name(6 * Days, 2), "foo6D Actual/360");
+    QL_DEPRECATED_ENABLE_WARNING
+
+    // these have a dedicated class for daily tenors
+    for (TimeUnit u : {BusinessDays, CalendarDays}) {
+        const ExpectedErrorMessage dailyTenor("dedicated DailyTenor constructor must be used");
+        BOOST_CHECK_EXCEPTION(Euribor(2 * u), Error, dailyTenor);
+        BOOST_CHECK_EXCEPTION(EURLibor(2 * u), Error, dailyTenor);
+        BOOST_CHECK_EXCEPTION(USDLibor(2 * u), Error, dailyTenor);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(testOvernightIndexTenor) {
+    BOOST_TEST_MESSAGE("Testing the tenor of overnight indexes...");
+
+    const Sofr sofr;
+    BOOST_CHECK_EQUAL(sofr.name(), "SOFRON Actual/360");
+    BOOST_CHECK(sofr.tenor() == 1 * BusinessDays);
+    // Friday to Tuesday, since Monday is Martin Luther King's birthday
+    BOOST_CHECK_EQUAL(sofr.maturityDate(Date(12, January, 2024)), Date(16, January, 2024));
+
+    // whether one legacy day is an overnight tenor is anyone's guess
+    QL_DEPRECATED_DISABLE_WARNING
+    BOOST_CHECK_EXCEPTION((void)(sofr.tenor() == 1 * Days), Error,
+                          ExpectedErrorMessage("undecidable comparison"));
+    QL_DEPRECATED_ENABLE_WARNING
 }
 
 BOOST_AUTO_TEST_SUITE_END()

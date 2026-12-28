@@ -28,7 +28,9 @@ namespace QuantLib {
 
         BusinessDayConvention shiborConvention(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return Following;
               case Months:
@@ -43,7 +45,7 @@ namespace QuantLib {
 
     Shibor::Shibor(const Period& tenor,
                    const Handle<YieldTermStructure>& h)
-    : IborIndex("Shibor", tenor, (tenor == 1*Days? 0 : 1), CNYCurrency(),
+    : IborIndex("Shibor", tenor, (detail::isOvernightTenor(tenor) ? 0 : 1), CNYCurrency(),
                 China(China::IB), shiborConvention(tenor), false,
                 Actual360(), h) {}
     

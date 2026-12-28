@@ -30,7 +30,7 @@ namespace QuantLib {
         switch (f) {
           case NoFrequency:
             // same as Period()
-            units_ = Days;
+            units_ = CalendarDays;
             length_ = 0;
             break;
           case Once:
@@ -56,7 +56,10 @@ namespace QuantLib {
             length_ = 52/f;
             break;
           case Daily:
-            units_ = Days;
+            // The frequency doesn't say what kind of days it means.
+            // Choosing one here would silently change the results of
+            // Calendar::advance for existing code.
+            units_ = detail::legacyDays;
             length_ = 1;
             break;
           case OtherFrequency:
@@ -95,11 +98,16 @@ namespace QuantLib {
                 return EveryFourthWeek;
             else
                 return OtherFrequency;
-          case Days:
+          case CalendarDays:
+          case detail::legacyDays: // might come from users or from Period(Daily)
             if (length==1)
                 return Daily;
             else
                 return OtherFrequency;
+          case BusinessDays:
+            // The frequency is also used as the number of compounding
+            // periods per year, so we can't return a wrong one.
+            QL_FAIL("no frequency corresponds to a period of " << *this);
           default:
             QL_FAIL("unknown time unit (" << Integer(units_) << ")");
         }
@@ -107,7 +115,7 @@ namespace QuantLib {
 
     void Period::normalize() {
         if (length_ == 0) {
-            units_ = Days;
+            units_ = CalendarDays;
         } else {
             switch (units_) {
               case Months:
@@ -116,12 +124,14 @@ namespace QuantLib {
                     units_ = Years;
                 }
                 break;
-              case Days:
+              case CalendarDays:
+              case detail::legacyDays: // calendar days in this class
                 if ((length_ % 7) == 0) {
                     length_ /= 7;
                     units_ = Weeks;
                 }
                 break;
+              case BusinessDays: // the length of a week depends on the calendar
               case Weeks:
               case Years:
                 break;
@@ -139,6 +149,11 @@ namespace QuantLib {
         } else if (units_==p.units()) {
             // no conversion needed
             length_ += p.length();
+        } else if (units_ == BusinessDays || p.units() == BusinessDays ||
+                   (detail::isDayUnit(units_) && detail::isDayUnit(p.units()))) {
+            // The result would depend on the calendar or, when adding
+            // legacy days, on what they are supposed to mean.
+            QL_REQUIRE(p.length() == 0, "impossible addition between " << *this << " and " << p);
         } else {
             switch (units_) {
 
@@ -149,7 +164,8 @@ namespace QuantLib {
                     length_ = length_*12 + p.length();
                     break;
                   case Weeks:
-                  case Days:
+                  case CalendarDays:
+                  case detail::legacyDays: // might be passed by users
                     QL_REQUIRE(p.length()==0,
                                "impossible addition between " << *this <<
                                " and " << p);
@@ -165,7 +181,8 @@ namespace QuantLib {
                     length_ += p.length()*12;
                     break;
                   case Weeks:
-                  case Days:
+                  case CalendarDays:
+                  case detail::legacyDays: // might be passed by users
                     QL_REQUIRE(p.length()==0,
                                "impossible addition between " << *this <<
                                " and " << p);
@@ -177,8 +194,9 @@ namespace QuantLib {
 
               case Weeks:
                 switch (p.units()) {
-                  case Days:
-                    units_ = Days;
+                  case CalendarDays:
+                  case detail::legacyDays: // calendar days in this class
+                    units_ = p.units();
                     length_ = length_*7 + p.length();
                     break;
                   case Years:
@@ -192,7 +210,8 @@ namespace QuantLib {
                 }
                 break;
 
-              case Days:
+              case CalendarDays:
+              case detail::legacyDays: // calendar days in this class
                 switch (p.units()) {
                   case Weeks:
                     length_ += p.length()*7;
@@ -243,7 +262,7 @@ namespace QuantLib {
                 break;
               case Weeks:
                 length *= 7;
-                units = Days;
+                units = CalendarDays;
                 break;
               default:
                 ;
@@ -259,10 +278,27 @@ namespace QuantLib {
 
     namespace {
 
-        std::pair<Integer,Integer> daysMinMax(const Period& p) {
+        // Each weekend adds two days, and at most one weekend is added
+        // every five business days.  Holidays are not taken into account.
+        std::pair<Integer,Integer> businessDaysMinMax(Integer n) {
+            const Integer weekendDays = 2*((std::abs(n) + 4)/5);
+            return n >= 0 ? std::make_pair(n, n + weekendDays)
+                          : std::make_pair(n - weekendDays, n);
+        }
+
+        // The unit p is compared with only matters for legacy days.
+        std::pair<Integer, Integer> daysMinMax(const Period& p, TimeUnit other) {
             switch (p.units()) {
-              case Days:
+              case CalendarDays:
                 return std::make_pair(p.length(), p.length());
+              case BusinessDays:
+                return businessDaysMinMax(p.length());
+              case detail::legacyDays:
+                // They are calendar days when compared with weeks or
+                // longer.  When compared with the units replacing them
+                // they might be either, so we cover both cases.
+                return detail::isDayUnit(other) ? businessDaysMinMax(p.length())
+                                                : std::make_pair(p.length(), p.length());
               case Weeks:
                 return std::make_pair(7*p.length(), 7*p.length());
               // for negative lengths, the longer month or year gives the minimum
@@ -283,8 +319,10 @@ namespace QuantLib {
         if (p.length()==0) return 0.0;
 
         switch (p.units()) {
-          case Days:
-            QL_FAIL("cannot convert Days into Years");
+          case BusinessDays:
+          case CalendarDays:
+          case detail::legacyDays: // might be passed by users
+            QL_FAIL("cannot convert " << p.units() << " into Years");
           case Weeks:
             QL_FAIL("cannot convert Weeks into Years");
           case Months:
@@ -300,8 +338,10 @@ namespace QuantLib {
         if (p.length()==0) return 0.0;
 
         switch (p.units()) {
-          case Days:
-            QL_FAIL("cannot convert Days into Months");
+          case BusinessDays:
+          case CalendarDays:
+          case detail::legacyDays: // might be passed by users
+            QL_FAIL("cannot convert " << p.units() << " into Months");
           case Weeks:
             QL_FAIL("cannot convert Weeks into Months");
           case Months:
@@ -317,8 +357,11 @@ namespace QuantLib {
         if (p.length()==0) return 0.0;
 
         switch (p.units()) {
-          case Days:
+          case CalendarDays:
+          case detail::legacyDays: // calendar days in this class
               return p.length()/7.0;
+          case BusinessDays:
+            QL_FAIL("cannot convert BusinessDays into Weeks");
           case Weeks:
               return p.length();
           case Months:
@@ -334,14 +377,17 @@ namespace QuantLib {
         if (p.length()==0) return 0.0;
 
         switch (p.units()) {
-          case Days:
+          case CalendarDays:
+          case detail::legacyDays: // calendar days in this class
               return p.length();
+          case BusinessDays:
+            QL_FAIL("cannot convert BusinessDays into CalendarDays");
           case Weeks:
               return p.length()*7.0;
           case Months:
-            QL_FAIL("cannot convert Months into Days");
+            QL_FAIL("cannot convert Months into CalendarDays");
           case Years:
-            QL_FAIL("cannot convert Years into Days");
+            QL_FAIL("cannot convert Years into CalendarDays");
           default:
             QL_FAIL("unknown time unit (" << Integer(p.units()) << ")");
         }
@@ -362,14 +408,19 @@ namespace QuantLib {
             return p1.length() < 12*p2.length();
         if (p1.units() == Years && p2.units() == Months)
             return 12*p1.length() < p2.length();
-        if (p1.units() == Days && p2.units() == Weeks)
+        if (p1.units() == CalendarDays && p2.units() == Weeks)
+            return p1.length() < 7 * p2.length();
+        if (p1.units() == Weeks && p2.units() == CalendarDays)
+            return 7 * p1.length() < p2.length();
+        // calendar days in this class
+        if (p1.units() == detail::legacyDays && p2.units() == Weeks)
             return p1.length() < 7*p2.length();
-        if (p1.units() == Weeks && p2.units() == Days)
+        if (p1.units() == Weeks && p2.units() == detail::legacyDays)
             return 7*p1.length() < p2.length();
 
         // inexact comparisons (handled by converting to days and using limits)
-        std::pair<Integer, Integer> p1lim = daysMinMax(p1);
-        std::pair<Integer, Integer> p2lim = daysMinMax(p2);
+        std::pair<Integer, Integer> p1lim = daysMinMax(p1, p2.units());
+        std::pair<Integer, Integer> p2lim = daysMinMax(p2, p1.units());
 
         if (p1lim.second < p2lim.first)
             return true;
@@ -408,7 +459,11 @@ namespace QuantLib {
                                  const long_period_holder& holder) {
             Integer n = holder.p.length();
             switch (holder.p.units()) {
-              case Days:
+              case BusinessDays:
+                return out << n << (n == 1 ? " business day" : " business days");
+              case CalendarDays:
+                return out << n << (n == 1 ? " calendar day" : " calendar days");
+              case detail::legacyDays: // might be passed by users
                 return out << n << (n == 1 ? " day" : " days");
               case Weeks:
                 return out << n << (n == 1 ? " week" : " weeks");
@@ -431,7 +486,11 @@ namespace QuantLib {
                 return out << n << "m";
               case Seconds:
                 return out << n << "s";
-              case Days:
+              case BusinessDays:
+                return out << n << "BD";
+              case CalendarDays:
+                return out << n << "CD";
+              case detail::legacyDays: // might be passed by users
                 return out << n << "D";
               case Weeks:
                 return out << n << "W";

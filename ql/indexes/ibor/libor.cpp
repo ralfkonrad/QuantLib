@@ -30,7 +30,9 @@ namespace QuantLib {
 
         BusinessDayConvention liborConvention(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return Following;
               case Months:
@@ -43,7 +45,9 @@ namespace QuantLib {
 
         bool liborEOM(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return false;
               case Months:
@@ -76,7 +80,7 @@ namespace QuantLib {
       jointCalendar_(JointCalendar(UnitedKingdom(UnitedKingdom::Exchange),
                                    financialCenterCalendar,
                                    JoinHolidays)) {
-        QL_REQUIRE(this->tenor().units()!=Days,
+        QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                    "for daily tenors (" << this->tenor() <<
                    ") dedicated DailyTenor constructor must be used");
         QL_REQUIRE(currency!=EURCurrency(),
@@ -95,7 +99,7 @@ namespace QuantLib {
         // business day and a business day in the principal financial centre
         // of the currency concerned, the next following day which is a
         // business day in both centres shall be the Value Date.
-        Date d = fixingCalendar().advance(fixingDate, fixingDays_, Days);
+        Date d = fixingCalendar().advance(fixingDate, fixingDays_, BusinessDays);
         return jointCalendar_.adjust(d);
     }
 
@@ -135,7 +139,7 @@ namespace QuantLib {
                  const Calendar& financialCenterCalendar,
                  const DayCounter& dayCounter,
                  const Handle<YieldTermStructure>& h)
-    : IborIndex(familyName, 1*Days, settlementDays, currency,
+    : IborIndex(familyName, 1*BusinessDays, settlementDays, currency,
                 // http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412 :
                 // no o/n or s/n fixings (as the case may be) will take place
                 // when the principal centre of the currency concerned is
@@ -143,7 +147,7 @@ namespace QuantLib {
                 JointCalendar(UnitedKingdom(UnitedKingdom::Exchange),
                               financialCenterCalendar,
                               JoinHolidays),
-                liborConvention(1*Days), liborEOM(1*Days),
+                liborConvention(1*BusinessDays), liborEOM(1*BusinessDays),
                 dayCounter, h) {
         QL_REQUIRE(currency!=EURCurrency(),
                    "for EUR Libor dedicated EurLibor constructor must be used");

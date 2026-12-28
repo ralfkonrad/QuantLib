@@ -87,6 +87,18 @@ namespace QuantLib {
     };
 
 
+    namespace detail {
+
+        /* Whether an index with the given tenor is an overnight index,
+           i.e., the tenor is one business day.  One legacy day has the
+           same meaning, since tenors are passed to Calendar::advance.
+           One calendar day is most likely a mistake and is rejected.
+        */
+        bool isOvernightTenor(const Period& tenor);
+
+    }
+
+
     // inline definitions
 
     inline std::string InterestRateIndex::name() const {
@@ -102,15 +114,15 @@ namespace QuantLib {
     }
 
     inline Date InterestRateIndex::fixingDate(const Date& valueDate) const {
-        Date fixingDate = fixingCalendar().advance(valueDate,
-            -static_cast<Integer>(fixingDays_), Days);
+        Date fixingDate =
+            fixingCalendar().advance(valueDate, -static_cast<Integer>(fixingDays_), BusinessDays);
         return fixingDate;
     }
 
     inline Date InterestRateIndex::valueDate(const Date& fixingDate) const {
         QL_REQUIRE(isValidFixingDate(fixingDate),
                    fixingDate << " is not a valid fixing date");
-        return fixingCalendar().advance(fixingDate, fixingDays_, Days);
+        return fixingCalendar().advance(fixingDate, fixingDays_, BusinessDays);
     }
 }
 

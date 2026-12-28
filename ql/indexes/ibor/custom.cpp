@@ -21,8 +21,8 @@ namespace QuantLib {
       valueCalendar_(std::move(valueCalendar)), maturityCalendar_(std::move(maturityCalendar)) {}
 
     Date CustomIborIndex::fixingDate(const Date& valueDate) const {
-        Date fixingDate = valueCalendar_.advance(valueDate,
-            -static_cast<Integer>(fixingDays_), Days);
+        Date fixingDate =
+            valueCalendar_.advance(valueDate, -static_cast<Integer>(fixingDays_), BusinessDays);
         return fixingCalendar().adjust(fixingDate, Preceding);
     }
 
@@ -31,7 +31,7 @@ namespace QuantLib {
         QL_REQUIRE(isValidFixingDate(fixingDate),
                    "Fixing date " << fixingDate << " is not valid");
 
-        Date d = valueCalendar_.advance(fixingDate, fixingDays_, Days);
+        Date d = valueCalendar_.advance(fixingDate, fixingDays_, BusinessDays);
         return maturityCalendar_.adjust(d);
     }
 

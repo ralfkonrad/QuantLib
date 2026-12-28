@@ -165,8 +165,12 @@ namespace QuantLib {
 
     Date Date::advance(const Date& date, Integer n, TimeUnit units) {
         switch (units) {
-          case Days:
+          case CalendarDays:
+          case detail::legacyDays: // calendar days in this class
             return date + n;
+          case BusinessDays:
+            QL_FAIL("advancing a date by business days needs a calendar;"
+                    " use Calendar::advance");
           case Weeks:
             return date + 7*n;
           case Months: {
@@ -475,9 +479,13 @@ namespace QuantLib {
             using boost::gregorian::gregorian_calendar;
 
             switch (units) {
-              case Days:
+              case CalendarDays:
+              case detail::legacyDays: // calendar days in this class
                 dt += boost::gregorian::days(n);
                 break;
+              case BusinessDays:
+                QL_FAIL("advancing a date by business days needs a calendar;"
+                        " use Calendar::advance");
               case Weeks:
                 dt += boost::gregorian::weeks(n);
                 break;

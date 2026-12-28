@@ -35,6 +35,14 @@ namespace QuantLib {
 
     class PeriodParser {
       public:
+        /*! Parses strings like "3M" or "1Y6M".  The supported units
+            are Y, M, W, BD (business days) and CD (calendar days).
+
+            D is also accepted and returns a period in the deprecated
+            Days, as it always did.  It doesn't say what kind of days
+            it means, so mapping it to one of the other units would
+            silently change the meaning of existing data.
+        */
         static Period parse(const std::string& str);
       private:
         static Period parseOnePeriod(const std::string_view& str);

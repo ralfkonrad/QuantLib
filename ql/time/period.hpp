@@ -37,6 +37,17 @@ namespace QuantLib {
     /*! This class provides a Period (length + TimeUnit) class
         and implements a limited algebra.
 
+        CalendarDays and Weeks can be converted into each other.
+        BusinessDays can't be converted into any other unit, since the
+        result would depend on the calendar; operations that would need
+        to do so raise an exception.  The same goes for comparisons,
+        unless the result is the same for any sequence of weekdays and
+        weekends; holidays are not taken into account.
+
+        The deprecated Days are calendar days, as they always were in
+        this class.  However, they are business days for Calendar, and
+        therefore they can't be mixed with either of the new units.
+
         \ingroup datetime
 
         \test self-consistency of algebra is checked.
@@ -58,7 +69,7 @@ namespace QuantLib {
         Period normalized() const;
       private:
         Integer length_ = 0;
-        TimeUnit units_ = Days;
+        TimeUnit units_ = CalendarDays;
     };
 
     /*! \relates Period */

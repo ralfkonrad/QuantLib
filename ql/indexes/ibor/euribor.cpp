@@ -30,7 +30,9 @@ namespace QuantLib {
 
         BusinessDayConvention euriborConvention(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return Following;
               case Months:
@@ -43,7 +45,9 @@ namespace QuantLib {
 
         bool euriborEOM(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return false;
               case Months:
@@ -63,7 +67,7 @@ namespace QuantLib {
                 EURCurrency(), TARGET(),
                 euriborConvention(tenor), euriborEOM(tenor),
                 Actual360(), h) {
-        QL_REQUIRE(this->tenor().units()!=Days,
+        QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                    "for daily tenors (" << this->tenor() <<
                    ") dedicated DailyTenor constructor must be used");
     }
@@ -75,7 +79,7 @@ namespace QuantLib {
                 EURCurrency(), TARGET(),
                 euriborConvention(tenor), euriborEOM(tenor),
                 Actual365Fixed(), h) {
-        QL_REQUIRE(this->tenor().units()!=Days,
+        QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                    "for daily tenors (" << this->tenor() <<
                    ") dedicated DailyTenor constructor must be used");
     }

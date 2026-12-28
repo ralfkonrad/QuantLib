@@ -51,7 +51,7 @@ namespace QuantLib {
                   return I0;
               }
 
-              static const auto oneDay = Period(1, Days);
+              static const auto oneDay = Period(1, CalendarDays);
 
               auto I1 = index->fixing(fixingPeriod.second + oneDay);
 
@@ -96,7 +96,7 @@ namespace QuantLib {
                   return Z1/Z0 - 1.0;
 
               } else {
-                  static const auto oneDay = Period(1, Days);
+                  static const auto oneDay = Period(1, CalendarDays);
 
                   auto fixingPeriod = inflationPeriod(date - observationLag, index->frequency());
                   auto interpolationPeriod = inflationPeriod(date, index->frequency());

@@ -29,9 +29,9 @@ namespace QuantLib {
         Date previousWednesday(const Date& date) {
             Weekday w = date.weekday();
             if (w >= 4) // roll back w-4 days
-                return date - (w - 4) * Days;
+                return date - (w - 4) * CalendarDays;
             else // roll forward 4-w days and back one week
-                return date + (4 - w - 7) * Days;
+                return date + (4 - w - 7) * CalendarDays;
         }
 
         Date nextWednesday(const Date& date) {
@@ -70,9 +70,9 @@ namespace QuantLib {
 
     Date BMAIndex::maturityDate(const Date& valueDate) const {
         Calendar cal = fixingCalendar();
-        Date fixingDate = cal.advance(valueDate, -1, Days);
+        Date fixingDate = cal.advance(valueDate, -1, BusinessDays);
         Date nextWednesday = previousWednesday(fixingDate+7);
-        return cal.advance(nextWednesday, 1, Days);
+        return cal.advance(nextWednesday, 1, BusinessDays);
     }
 
     Schedule BMAIndex::fixingSchedule(const Date& start, const Date& end) {
@@ -87,7 +87,7 @@ namespace QuantLib {
     Rate BMAIndex::forecastFixing(const Date& fixingDate) const {
         QL_REQUIRE(!termStructure_.empty(),
                    "null term structure set to this instance of " << name());
-        Date start = fixingCalendar().advance(fixingDate, 1, Days);
+        Date start = fixingCalendar().advance(fixingDate, 1, BusinessDays);
         Date end = maturityDate(start);
         return termStructure_->forwardRate(start, end,
                                            dayCounter_,

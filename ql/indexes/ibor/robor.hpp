@@ -43,7 +43,7 @@ namespace QuantLib {
 	public:
 		Robor(const Period& tenor,
               const Handle<YieldTermStructure>& h = {})
-			: IborIndex("ROBOR", tenor, (tenor == 1 * Days ? 0 : 2), RONCurrency(),
+			: IborIndex("ROBOR", tenor, (detail::isOvernightTenor(tenor) ? 0 : 2), RONCurrency(),
 				Romania(), ModifiedFollowing, false,
 				Actual360(), h) {}
 	};

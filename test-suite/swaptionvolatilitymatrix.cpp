@@ -359,6 +359,39 @@ BOOST_AUTO_TEST_CASE(testSwaptionVolMatrixCoherence) {
                                  vars.conventions.dayCounter);
     vars.makeCoherenceTest(description, vol);
 }
+
+BOOST_AUTO_TEST_CASE(testSwaptionVolMatrixWithDailyOptionTenor) {
+
+    BOOST_TEST_MESSAGE("Testing swaption volatility matrix starting at one business day...");
+
+    const Calendar calendar = TARGET();
+    const Date friday(5, January, 2024);
+    Settings::instance().evaluationDate() = friday;
+
+    const std::vector<Period> swapTenors = {1 * Years, 5 * Years};
+    const Matrix vols = {{0.10, 0.11}, {0.12, 0.13}, {0.14, 0.15}, {0.16, 0.17}};
+
+    const auto firstOptionDate = [&](const Period& tenor) {
+        const std::vector<Period> optionTenors = {tenor, 1 * Weeks, 1 * Months, 1 * Years};
+        const SwaptionVolatilityMatrix matrix(calendar, ModifiedFollowing, optionTenors, swapTenors,
+                                              vols, Actual365Fixed());
+        QL_CHECK_CLOSE(matrix.volatility(tenor, 5 * Years, 0.03), 0.11, 1.0e-10);
+        return matrix.optionDates().front();
+    };
+
+    BOOST_CHECK_EQUAL(firstOptionDate(1 * BusinessDays), Date(8, January, 2024));
+    BOOST_CHECK_EQUAL(firstOptionDate(3 * CalendarDays), Date(8, January, 2024));
+
+    // not in increasing order for all calendars
+    BOOST_CHECK_EXCEPTION(firstOptionDate(5 * BusinessDays), Error,
+                          ExpectedErrorMessage("undecidable comparison"));
+
+    // Days is deprecated, but must keep working until it is removed.
+    QL_DEPRECATED_DISABLE_WARNING
+    BOOST_CHECK_EQUAL(firstOptionDate(1 * Days), Date(8, January, 2024));
+    QL_DEPRECATED_ENABLE_WARNING
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE_END()

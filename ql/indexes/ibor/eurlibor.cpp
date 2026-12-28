@@ -31,7 +31,9 @@ namespace QuantLib {
 
         BusinessDayConvention eurliborConvention(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return Following;
               case Months:
@@ -44,7 +46,9 @@ namespace QuantLib {
 
         bool eurliborEOM(const Period& p) {
             switch (p.units()) {
-              case Days:
+              case BusinessDays:
+              case CalendarDays:
+              case detail::legacyDays: // might be passed by users
               case Weeks:
                 return false;
               case Months:
@@ -71,14 +75,14 @@ namespace QuantLib {
                 eurliborConvention(tenor), eurliborEOM(tenor),
                 Actual360(), h),
       target_(TARGET()) {
-        QL_REQUIRE(this->tenor().units()!=Days,
+        QL_REQUIRE(!detail::isDayUnit(this->tenor().units()),
                    "for daily tenors (" << this->tenor() <<
                    ") dedicated DailyTenor constructor must be used");
     }
 
     Date EURLibor::fixingDate(const Date& valueDate) const {
         return fixingCalendar().adjust(
-            target_.advance(valueDate, -static_cast<Integer>(fixingDays_), Days),
+            target_.advance(valueDate, -static_cast<Integer>(fixingDays_), BusinessDays),
             Preceding);
     }
 
@@ -90,7 +94,7 @@ namespace QuantLib {
         // http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412 :
         // In the case of EUR the Value Date shall be two TARGET
         // business days after the Fixing Date.
-        return target_.advance(fixingDate, fixingDays_, Days);
+        return target_.advance(fixingDate, fixingDays_, BusinessDays);
     }
 
     Date EURLibor::maturityDate(const Date& valueDate) const {
@@ -106,7 +110,7 @@ namespace QuantLib {
 
     DailyTenorEURLibor::DailyTenorEURLibor(Natural settlementDays,
                                            const Handle<YieldTermStructure>& h)
-    : IborIndex("EURLibor", 1*Days,
+    : IborIndex("EURLibor", 1*BusinessDays,
                 settlementDays,
                 EURCurrency(),
                 // http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412 :
@@ -114,7 +118,9 @@ namespace QuantLib {
                 // when the principal centre of the currency concerned is
                 // closed but London is open on the fixing day.
                 TARGET(),
-                eurliborConvention(1*Days), eurliborEOM(1*Days),
-                Actual360(), h) {}
+                eurliborConvention(1 * BusinessDays),
+                eurliborEOM(1 * BusinessDays),
+                Actual360(),
+                h) {}
 
 }
