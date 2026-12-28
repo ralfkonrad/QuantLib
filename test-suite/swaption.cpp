@@ -136,7 +136,7 @@ struct CommonVars {
         floatingTenor = index->tenor();
         calendar = index->fixingCalendar();
         today = Settings::instance().evaluationDate();
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         termStructure.linkTo(flatRate(settlement,0.05,Actual365Fixed()));
     }
 };
@@ -149,7 +149,7 @@ BOOST_AUTO_TEST_CASE(testBlackEngineCaching) {
     CommonVars vars;
 
     Date exerciseDate = vars.calendar.advance(vars.today, 1 * Years);
-    Date startDate = vars.calendar.advance(exerciseDate, vars.settlementDays, Days);
+    Date startDate = vars.calendar.advance(exerciseDate, vars.settlementDays, BusinessDays);
 
     ext::shared_ptr<VanillaSwap> swap = MakeVanillaSwap(1 * Years, vars.index)
                                             .withFixedRate(0.03)
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE(testStrikeDependency) {
                 Date exerciseDate = vars.calendar.advance(vars.today, exercise);
                 Date startDate =
                     vars.calendar.advance(exerciseDate,
-                                          vars.settlementDays,Days);
+                                          vars.settlementDays,BusinessDays);
                 // store the results for different rates...
                 std::vector<Real> values;
                 std::vector<Real> values_cash;
@@ -275,7 +275,7 @@ BOOST_AUTO_TEST_CASE(testSpreadDependency) {
                 Date exerciseDate = vars.calendar.advance(vars.today, exercise);
                 Date startDate =
                     vars.calendar.advance(exerciseDate,
-                                          vars.settlementDays,Days);
+                                          vars.settlementDays,BusinessDays);
                 // store the results for different rates...
                 std::vector<Real> values;
                 std::vector<Real> values_cash;
@@ -362,7 +362,7 @@ BOOST_AUTO_TEST_CASE(testSpreadTreatment) {
                 Date exerciseDate = vars.calendar.advance(vars.today, exercise);
                 Date startDate =
                     vars.calendar.advance(exerciseDate,
-                                          vars.settlementDays,Days);
+                                          vars.settlementDays,BusinessDays);
                 for (Real spread : spreads) {
                     ext::shared_ptr<VanillaSwap> swap =
                         MakeVanillaSwap(length, vars.index)
@@ -425,7 +425,7 @@ BOOST_AUTO_TEST_CASE(testCachedValue) {
     vars.termStructure.linkTo(flatRate(vars.settlement, 0.05, Actual365Fixed()));
     Date exerciseDate = vars.calendar.advance(vars.settlement, 5*Years);
     Date startDate = vars.calendar.advance(exerciseDate,
-                                           vars.settlementDays, Days);
+                                           vars.settlementDays, BusinessDays);
     ext::shared_ptr<VanillaSwap> swap =
         MakeVanillaSwap(10*Years, vars.index)
         .withFixedRate(0.06)
@@ -478,7 +478,7 @@ BOOST_AUTO_TEST_CASE(testVega) {
     for (auto& exercise : exercises) {
         Date exerciseDate = vars.calendar.advance(vars.today, exercise);
         Date startDate = vars.calendar.advance(exerciseDate,
-                                           vars.settlementDays*Days);
+                                           vars.settlementDays*BusinessDays);
         for (auto& length : lengths) {
             for (Real strike : strikes) {
                 for (Size h=0; h<std::size(type); h++) {
@@ -545,7 +545,7 @@ BOOST_AUTO_TEST_CASE(testCashSettledSwaptions) {
 
             Date exerciseDate = vars.calendar.advance(vars.today, exercise);
             Date startDate = vars.calendar.advance(exerciseDate,
-                                                   vars.settlementDays,Days);
+                                                   vars.settlementDays,BusinessDays);
             Date maturity = vars.calendar.advance(startDate, length, vars.floatingConvention);
             Schedule floatSchedule(startDate, maturity, vars.floatingTenor,
                                    vars.calendar,vars.floatingConvention,
@@ -844,7 +844,7 @@ BOOST_AUTO_TEST_CASE(testImpliedVolatility) {
         for (auto& length : lengths) {
             Date exerciseDate = vars.calendar.advance(vars.today, exercise);
             Date startDate = vars.calendar.advance(exerciseDate,
-                                                   vars.settlementDays, Days);
+                                                   vars.settlementDays, BusinessDays);
 
             for (Real& strike : strikes) {
                 for (auto& k : type) {
@@ -943,7 +943,7 @@ BOOST_AUTO_TEST_CASE(testImpliedVolatilityOis) {
         for (auto& length : lengths) {
             Date exerciseDate = vars.calendar.advance(vars.today, exercise);
             Date startDate = vars.calendar.advance(exerciseDate,
-                                                   vars.settlementDays, Days);
+                                                   vars.settlementDays, BusinessDays);
 
             for (Real& strike : strikes) {
                 for (auto& k : type) {
@@ -1073,7 +1073,7 @@ void checkSwaptionDelta(bool useBachelierVol)
                             discountHandle, volatility);
 
                         Date exerciseDate = calendar.advance(today, exercise);
-                        Date startDate = calendar.advance(exerciseDate, 2*Days);
+                        Date startDate = calendar.advance(exerciseDate, 2 * BusinessDays);
                         projectionQuoteHandle.linkTo(ext::make_shared<SimpleQuote>(projectionRate));
 
                         ext::shared_ptr<VanillaSwap> underlying =

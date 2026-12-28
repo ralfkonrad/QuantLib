@@ -96,7 +96,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         (void)cal.adjust(d1, conv);
 
         auto advanceDays = fdp.ConsumeIntegralInRange<int>(-365, 365);
-        (void)cal.advance(d1, advanceDays, Days, conv);
+        (void)cal.advance(d1, advanceDays, BusinessDays, conv);
 
         auto advanceMonths = fdp.ConsumeIntegralInRange<int>(-24, 24);
         (void)cal.advance(d1, advanceMonths, Months, conv, true);

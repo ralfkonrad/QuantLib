@@ -670,7 +670,7 @@ BOOST_AUTO_TEST_CASE(testBaroneAdesiWhaleyAndJuAtLowVolatility) {
         Handle<Quote>(spot), Handle<YieldTermStructure>(qTS),
         Handle<YieldTermStructure>(rTS), Handle<BlackVolTermStructure>(volTS));
 
-    const Date exDate = today + 180 * Days;
+    const Date exDate = today + 180 * CalendarDays;
     const auto exercise = ext::make_shared<AmericanExercise>(today, exDate);
     const auto euExercise = ext::make_shared<EuropeanExercise>(exDate);
 
@@ -987,7 +987,7 @@ BOOST_AUTO_TEST_CASE(testJuNotBelowEuropeanValue) {
             Handle<BlackVolTermStructure>(flatVol(today, c.v, dc)));
 
         const auto payoff = ext::make_shared<PlainVanillaPayoff>(c.type, c.strike);
-        const Date exDate = today + c.days * Days;
+        const Date exDate = today + c.days * CalendarDays;
         const auto exercise = ext::make_shared<AmericanExercise>(today, exDate);
 
         VanillaOption european(payoff, ext::make_shared<EuropeanExercise>(exDate));
@@ -1730,7 +1730,7 @@ BOOST_AUTO_TEST_CASE(testCallPutParity) {
 
     for (const auto& testCaseSpec: testCaseSpecs) {
         const auto maturityDate =
-            today + Period(testCaseSpec.maturityInDays, Days);
+            today + Period(testCaseSpec.maturityInDays, CalendarDays);
         const Time maturityTime = dc.yearFraction(today,  maturityDate);
         const Size tGrid = Size(maturityTime * timeStepsPerYear);
 
@@ -2102,7 +2102,7 @@ BOOST_AUTO_TEST_CASE(testQdAmericanEngines) {
 
     for (const auto& testCaseSpec: testCaseSpecs) {
         const Date maturityDate =
-            today + Period(testCaseSpec.maturityInDays, Days);
+            today + Period(testCaseSpec.maturityInDays, CalendarDays);
 
         spot->setValue(testCaseSpec.spot);
         rRate->setValue(testCaseSpec.r);
@@ -2405,7 +2405,7 @@ BOOST_AUTO_TEST_CASE(testBulkQdFpAmericanEngine) {
 
     IncrementalStatistics statsAccurate, statsLobatto;
     for (auto t: T) {
-        const Date maturityDate = today + Period(t, Days);
+        const Date maturityDate = today + Period(t, CalendarDays);
         VanillaOption option(
             payoff, ext::make_shared<AmericanExercise>(today, maturityDate));
 
@@ -2724,7 +2724,7 @@ BOOST_AUTO_TEST_CASE(testBjerksundStenslandEuropeanGreeks) {
     const Real K = 105;
 
     const Volatility sigma = 0.40;
-    const Date maturityDate = today + Period(724, Days);
+    const Date maturityDate = today + Period(724, CalendarDays);
 
     const auto qTS = ext::make_shared<SimpleQuote>(0.0);
     const auto rTS = ext::make_shared<SimpleQuote>(0.0);
@@ -2833,12 +2833,12 @@ BOOST_AUTO_TEST_CASE(testBjerksundStenslandAmericanGreeks) {
         const auto stdPayoff = payoff(strike);
 
         for (auto t: T) {
-            const Date maturityDate = today + Period(t, Days);
+            const Date maturityDate = today + Period(t, CalendarDays);
             const auto exercise = [today, maturityDate](const Period& offset) {
                 return ext::make_shared<AmericanExercise>(
                     today, maturityDate + offset);};
 
-            const auto stdExercise = exercise(Period(0, Days));
+            const auto stdExercise = exercise(Period(0, CalendarDays));
 
             VanillaOption option(stdPayoff, stdExercise);
             option.setPricingEngine(bjerksundStenslandEngine);
@@ -2848,9 +2848,9 @@ BOOST_AUTO_TEST_CASE(testBjerksundStenslandAmericanGreeks) {
             VanillaOption strike_down(payoff(strike*(1-f_d)), stdExercise);
             strike_down.setPricingEngine(bjerksundStenslandEngine);
 
-            VanillaOption day_up(stdPayoff, exercise(Period(1, Days)));
+            VanillaOption day_up(stdPayoff, exercise(Period(1, CalendarDays)));
             day_up.setPricingEngine(bjerksundStenslandEngine);
-            VanillaOption day_down(stdPayoff, exercise(Period(-1, Days)));
+            VanillaOption day_down(stdPayoff, exercise(Period(-1, CalendarDays)));
             day_down.setPricingEngine(bjerksundStenslandEngine);
 
 

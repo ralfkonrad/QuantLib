@@ -93,7 +93,7 @@ struct CommonVars {
         nominal = 100.0;
         calendar = TARGET();
         today = calendar.adjust(Settings::instance().evaluationDate());
-        settlement = calendar.advance(today, settlementDays, Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         termStructure.linkTo(
             flatRate(settlement, 0.05, Actual365Fixed()));
         index1 = ext::make_shared<Euribor>(3 * Months, termStructure);

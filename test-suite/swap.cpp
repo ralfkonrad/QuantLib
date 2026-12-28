@@ -99,7 +99,7 @@ struct CommonVars {
                 Euribor(Period(floatingFrequency), termStructure));
         calendar = index->fixingCalendar();
         today = calendar.adjust(Settings::instance().evaluationDate());
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         termStructure.linkTo(flatRate(settlement,0.05,Actual365Fixed()));
     }
 };
@@ -298,7 +298,7 @@ BOOST_AUTO_TEST_CASE(testCachedValue) {
     vars.today = Date(17,June,2002);
     Settings::instance().evaluationDate() = vars.today;
     vars.settlement =
-        vars.calendar.advance(vars.today,vars.settlementDays,Days);
+        vars.calendar.advance(vars.today,vars.settlementDays,BusinessDays);
     vars.termStructure.linkTo(flatRate(vars.settlement,0.05,Actual365Fixed()));
 
     ext::shared_ptr<VanillaSwap> swap = vars.makeSwap(10, 0.06, 0.001);
@@ -340,7 +340,7 @@ BOOST_AUTO_TEST_CASE(testNotifications) {
 
     CommonVars vars;
 
-    Date spot = vars.calendar.advance(vars.today, 2*Days);
+    Date spot = vars.calendar.advance(vars.today, 2 * BusinessDays);
     Real nominal = 100000.0;
 
     Schedule schedule = MakeSchedule()
@@ -631,7 +631,7 @@ BOOST_AUTO_TEST_CASE(testSpotDateFromNonBusinessEvaluationDate) {
 
     // settlement days are counted from the actual trade date,
     // not from the next business day
-    Date expectedStart = calendar.advance(today, 2 * Days);
+    Date expectedStart = calendar.advance(today, 2 * BusinessDays);
 
     ext::shared_ptr<VanillaSwap> swap =
         MakeVanillaSwap(5 * Years, index)
@@ -660,7 +660,7 @@ BOOST_AUTO_TEST_CASE(testSettlementCalendar) {
     Calendar settlementCalendar =
         JointCalendar(TARGET(), UnitedStates(UnitedStates::Settlement));
 
-    Date expectedStart = settlementCalendar.advance(today, 2 * Days);
+    Date expectedStart = settlementCalendar.advance(today, 2 * BusinessDays);
 
     ext::shared_ptr<VanillaSwap> swap =
         MakeVanillaSwap(5 * Years, index)
@@ -676,7 +676,7 @@ BOOST_AUTO_TEST_CASE(testSettlementCalendar) {
 
     // sanity check: the two calendars must actually diverge here
     BOOST_CHECK(expectedStart !=
-                index->fixingCalendar().advance(today, 2 * Days));
+                index->fixingCalendar().advance(today, 2 * BusinessDays));
 }
 
 BOOST_AUTO_TEST_CASE(testZeroBpsFairRateAndSpread) {

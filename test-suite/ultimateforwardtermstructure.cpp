@@ -100,7 +100,7 @@ struct CommonVars {
 
         today = calendar.adjust(Date(29, March, 2019));
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today, settlementDays, Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
 
         Size nInstruments = std::size(swapData);
         std::vector<ext::shared_ptr<RateHelper> > instruments(nInstruments);

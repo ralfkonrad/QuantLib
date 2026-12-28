@@ -365,9 +365,9 @@ BOOST_AUTO_TEST_CASE(testSimpleExtOUStorageEngine) {
     DayCounter dayCounter = ActualActual(ActualActual::ISDA);
     Date maturityDate = settlementDate + Period(12, Months);
 
-    std::vector<Date> exerciseDates(1, settlementDate+Period(1, Days));
+    std::vector<Date> exerciseDates(1, settlementDate + Period(1, CalendarDays));
     while (exerciseDates.back() < maturityDate) {
-        exerciseDates.push_back(exerciseDates.back()+Period(1, Days));
+        exerciseDates.push_back(exerciseDates.back() + Period(1, CalendarDays));
     }
     auto bermudanExercise = ext::make_shared<BermudanExercise>(
                                         exerciseDates);

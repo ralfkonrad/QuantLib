@@ -88,8 +88,8 @@ struct Datum {
 };
 
 Datum depositData[] = {
-    { 0, 1, Days, 1.10 },
-    { 1, 1, Days, 1.10 },
+    { 0, 1, BusinessDays, 1.10 },
+    { 1, 1, BusinessDays, 1.10 },
     { 2, 1, Weeks, 1.40 },
     { 2, 2, Weeks, 1.50 },
     { 2, 1, Months, 1.70 },
@@ -215,7 +215,7 @@ struct CommonVars {
         calendar = estrIndex->fixingCalendar();
         today = Date(5, February, 2009);
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today,settlementDays*Days,Following);
+        settlement = calendar.advance(today, settlementDays * BusinessDays, Following);
         estrTermStructure.linkTo(flatRate(today, 0.05, Actual365Fixed()));
     }
 };
@@ -243,7 +243,7 @@ void testBootstrap(bool telescopicValueDates,
                 Handle<Quote>(quote), term, i.settlementDays, euribor3m->fixingCalendar(),
                 euribor3m->businessDayConvention(), euribor3m->endOfMonth(), euribor3m->dayCounter());
 
-        if (term <= 2*Days)
+        if (term <= 2 * BusinessDays)
             estrHelpers.push_back(helper);
     }
 
@@ -262,7 +262,7 @@ void testBootstrap(bool telescopicValueDates,
                                                       Following,
                                                       Annual,
                                                       Calendar(),
-                                                      0 * Days,
+                                                      0 * CalendarDays,
                                                       spread,
                                                       Pillar::LastRelevantDate,
                                                       Date(),
@@ -386,7 +386,7 @@ BOOST_AUTO_TEST_CASE(testCachedValue) {
 
     Settings::instance().evaluationDate() = vars.today;
     vars.settlement =
-        vars.calendar.advance(vars.today,vars.settlementDays,Days);
+        vars.calendar.advance(vars.today,vars.settlementDays,BusinessDays);
     Real flat = 0.05;
     vars.estrTermStructure.linkTo(flatRate(vars.settlement,flat,Actual360()));
     Real fixedRate = exp(flat) - 1;
@@ -465,7 +465,7 @@ BOOST_AUTO_TEST_CASE(testBootstrapWithCustomPricer) {
                                                       Following,
                                                       Annual,
                                                       Calendar(),
-                                                      0 * Days,
+                                                      0 * CalendarDays,
                                                       spread,
                                                       Pillar::LastRelevantDate,
                                                       Date(),
@@ -536,7 +536,7 @@ void testBootstrapWithLookback(Natural lookbackDays,
                                                       Following,
                                                       Annual,
                                                       Calendar(),
-                                                      0 * Days,
+                                                      0 * CalendarDays,
                                                       spread,
                                                       Pillar::LastRelevantDate,
                                                       Date(),
@@ -672,7 +672,7 @@ BOOST_AUTO_TEST_CASE(testBootstrapRegression) {
     BOOST_TEST_MESSAGE("Testing 1.16 regression with OIS bootstrap...");
 
     Datum data[] = {
-        { 0,  1, Days,   0.0066   },
+        { 0,  1, BusinessDays,   0.0066   },
         { 2,  1, Weeks,  0.006445 },
         { 2,  2, Weeks,  0.006455 },
         { 2,  3, Weeks,  0.00645  },
@@ -721,7 +721,7 @@ BOOST_AUTO_TEST_CASE(testBootstrapRegression) {
                                   index,
                                   Handle<YieldTermStructure>(),
                                   false, 2,
-                                  Following, Annual, Calendar(), 0*Days, spread,
+                                  Following, Annual, Calendar(), 0*CalendarDays, spread,
                                   // this bootstrap fails with the default LastRelevantDate choice
                                   Pillar::MaturityDate));
     }
@@ -775,7 +775,7 @@ for (auto & i : data) {
                                   index,
                                   Handle<YieldTermStructure>(),
                                   false, 0,
-                                  Following, Annual, calendar, 0*Days, 0.0,
+                                  Following, Annual, calendar, 0*CalendarDays, 0.0,
                                   Pillar::LastRelevantDate, Date(),
                                   RateAveraging::Compound, std::nullopt, std::nullopt,
                                   calendar, Null<Natural>(), 0, false,
@@ -796,7 +796,7 @@ BOOST_AUTO_TEST_CASE(testConstructorsAndNominals) {
 
     CommonVars vars;
 
-    Date spot = vars.calendar.advance(vars.today, 2*Days);
+    Date spot = vars.calendar.advance(vars.today, 2 * BusinessDays);
     Real nominal = 100000.0;
 
     // constant notional, same schedule
@@ -926,7 +926,7 @@ BOOST_AUTO_TEST_CASE(testNotifications) {
 
     CommonVars vars;
 
-    Date spot = vars.calendar.advance(vars.today, 2*Days);
+    Date spot = vars.calendar.advance(vars.today, 2 * BusinessDays);
     Real nominal = 100000.0;
 
     Schedule schedule = MakeSchedule()
@@ -995,9 +995,9 @@ BOOST_AUTO_TEST_CASE(testMakeOISDefaultSettlementDays) {
         if (name == "SONIA") {
             expected = today; // T+0 settlement for SONIA
         } else if (name == "CORRA") {
-            expected = today + 1 * Days; // T+1 settlement for CORRA
+            expected = today + 1 * CalendarDays; // T+1 settlement for CORRA
         } else {
-            expected = today + 2 * Days; // T+2 settlement for all others
+            expected = today + 2 * CalendarDays; // T+2 settlement for all others
         }
         BOOST_CHECK_EQUAL(swap.startDate(), expected);
 
@@ -1017,7 +1017,7 @@ BOOST_AUTO_TEST_CASE(testMakeOISDefaultSettlementDays) {
         OvernightIndexedSwap swap = MakeOIS(6 * Months, index)
                                         .withFixedRate(0.01)
                                         .withSettlementDays(settlementDaysOverride);
-        Date expected = today + settlementDaysOverride * Days;
+        Date expected = today + settlementDaysOverride * CalendarDays;
         BOOST_CHECK_EQUAL(swap.startDate(), expected);
     }
 
@@ -1285,7 +1285,7 @@ BOOST_AUTO_TEST_CASE(testSpotDateFromNonBusinessEvaluationDate) {
 
     // settlement days are counted from the actual trade date,
     // not from the next business day
-    Date expectedStart = calendar.advance(today, 2 * Days);
+    Date expectedStart = calendar.advance(today, 2 * BusinessDays);
 
     ext::shared_ptr<OvernightIndexedSwap> swap =
         MakeOIS(1 * Years, index).withFixedRate(0.03).withSettlementDays(2);
@@ -1312,7 +1312,7 @@ BOOST_AUTO_TEST_CASE(testSettlementCalendar) {
     Calendar settlementCalendar =
         JointCalendar(TARGET(), UnitedStates(UnitedStates::Settlement));
 
-    Date expectedStart = settlementCalendar.advance(today, 2 * Days);
+    Date expectedStart = settlementCalendar.advance(today, 2 * BusinessDays);
 
     ext::shared_ptr<OvernightIndexedSwap> swap =
         MakeOIS(1 * Years, index)
@@ -1328,7 +1328,7 @@ BOOST_AUTO_TEST_CASE(testSettlementCalendar) {
 
     // sanity check: the two calendars must actually diverge here
     BOOST_CHECK(expectedStart !=
-                index->fixingCalendar().advance(today, 2 * Days));
+                index->fixingCalendar().advance(today, 2 * BusinessDays));
 }
 
 struct DiPreVars {
@@ -1581,11 +1581,11 @@ BOOST_AUTO_TEST_CASE(testBootstrapWithFixedLegCompounding) {
         for (Integer years : lengths) {
             helpers.push_back(ext::make_shared<OISRateHelper>(
                 0, years * Years, makeQuoteHandle(quote), vars.index, Handle<YieldTermStructure>(),
-                false, 0, Following, frequency, Calendar(), 0 * Days, 0.0, Pillar::LastRelevantDate,
-                Date(), RateAveraging::Compound, std::nullopt, std::nullopt, Calendar(),
-                Null<Natural>(), 0, false, ext::shared_ptr<FloatingRateCouponPricer>(),
-                DateGeneration::Backward, Calendar(), ModifiedFollowing, vars.dayCounter,
-                Compounded, Annual));
+                false, 0, Following, frequency, Calendar(), 0 * CalendarDays, 0.0,
+                Pillar::LastRelevantDate, Date(), RateAveraging::Compound, std::nullopt,
+                std::nullopt, Calendar(), Null<Natural>(), 0, false,
+                ext::shared_ptr<FloatingRateCouponPricer>(), DateGeneration::Backward, Calendar(),
+                ModifiedFollowing, vars.dayCounter, Compounded, Annual));
         }
 
         PiecewiseYieldCurve<Discount, LogLinear> curve(vars.today, helpers, vars.dayCounter);

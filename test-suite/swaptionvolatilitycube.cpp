@@ -706,7 +706,7 @@ BOOST_AUTO_TEST_CASE(testObservability) {
 
     Date referenceDate = Settings::instance().evaluationDate();
     Settings::instance().evaluationDate() =
-        vars.conventions.calendar.advance(referenceDate, Period(1, Days),
+        vars.conventions.calendar.advance(referenceDate, Period(1, BusinessDays),
                                           vars.conventions.optionBdc);
 
     // VolCube created after change of reference date
@@ -759,7 +759,7 @@ BOOST_AUTO_TEST_CASE(testObservability) {
                                                                 vars.shortSwapIndexBase,
                                                                 vars.vegaWeighedSmileFit);
     Settings::instance().evaluationDate() =
-        vars.conventions.calendar.advance(referenceDate, Period(1, Days),
+        vars.conventions.calendar.advance(referenceDate, Period(1, BusinessDays),
                                           vars.conventions.optionBdc);
 
     // VolCube created after change of reference date
@@ -1324,7 +1324,7 @@ BOOST_AUTO_TEST_CASE(testZabrObservability) {
 
     Date referenceDate = Settings::instance().evaluationDate();
     Settings::instance().evaluationDate() =
-        vars.conventions.calendar.advance(referenceDate, Period(1, Days),
+        vars.conventions.calendar.advance(referenceDate, Period(1, BusinessDays),
                                           vars.conventions.optionBdc);
 
     // VolCube created after reference date change

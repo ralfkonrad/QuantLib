@@ -135,12 +135,12 @@ BOOST_AUTO_TEST_CASE(testCustomContainer) {
     TimeSeriesUnordered ts;
     Date d0(25, March, 2005), d1(25, April, 2005), d = d0;
     UnitedStates calendar(UnitedStates::NYSE);
-    for (int i = 0; d < d1; ++i, d = calendar.advance(d, 1, Days)) {
+    for (int i = 0; d < d1; ++i, d = calendar.advance(d, 1, BusinessDays)) {
         ts[d] = i;
     }
 
     d = d0;
-    for (int i = 0; d < d1; ++i, d = calendar.advance(d, 1, Days)) {
+    for (int i = 0; d < d1; ++i, d = calendar.advance(d, 1, BusinessDays)) {
         BOOST_TEST(ts[d] == i);
     }
 }

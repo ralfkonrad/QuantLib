@@ -130,7 +130,7 @@ struct CommonVars {
         Settings::instance().evaluationDate() = evaluationDate;
         settlementDays = 0;
         fixingDays = 0;
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         startDate = settlement;
         dc = Thirty360(Thirty360::BondBasis);
 

@@ -60,7 +60,7 @@ struct CommonVars {
 
         today = calendar.adjust(Date(15, March, 2021));
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today, settlementDays, Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
 
         euriborHandle.linkTo(flatRate(settlement, 0.007, dayCount));
         discountEngine =
@@ -68,7 +68,7 @@ struct CommonVars {
     }
 
     ext::shared_ptr<CashFlow> createMultipleResetsCoupon(const Date& start, const Date& end) const {
-        Date paymentDate = calendar.advance(end, paymentDelay * Days, businessConvention);
+        Date paymentDate = calendar.advance(end, paymentDelay * BusinessDays, businessConvention);
         Schedule schedule = MakeSchedule()
             .from(start).to(end)
             .withTenor(euribor->tenor())
@@ -128,7 +128,7 @@ void checkReplicationOfZeroCouponSwapNPV(const Date& start,
     Real actualFloatLegNPV = zcSwap->floatingLegNPV();
 
     Date paymentDate =
-        vars.calendar.advance(end, vars.paymentDelay * Days, vars.businessConvention);
+        vars.calendar.advance(end, vars.paymentDelay * BusinessDays, vars.businessConvention);
     Real discountAtPayment =
         paymentDate < vars.settlement ? 0.0 : vars.euriborHandle->discount(paymentDate);
     Real expectedFixedLegNPV = -type * discountAtPayment * vars.finalPayment;
@@ -288,7 +288,7 @@ BOOST_AUTO_TEST_CASE(testExpectedCashFlowsInLegs) {
     auto floatingCashFlow = zcSwap->floatingLeg()[0];
 
     Date paymentDate =
-        vars.calendar.advance(end, vars.paymentDelay * Days, vars.businessConvention);
+        vars.calendar.advance(end, vars.paymentDelay * BusinessDays, vars.businessConvention);
     auto subPeriodCpn = vars.createMultipleResetsCoupon(start, end);
 
     if ((std::fabs(fixedCashFlow->amount() - zcSwap->fixedPayment()) > tolerance) ||

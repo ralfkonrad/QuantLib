@@ -54,7 +54,7 @@ int main(int, char* []) {
 
         Calendar calendar = euribor3m->fixingCalendar();
         Integer fixingDays = euribor3m->fixingDays();
-        Date settlementDate = calendar.advance(todaysDate, fixingDays, Days);
+        Date settlementDate = calendar.advance(todaysDate, fixingDays, BusinessDays);
 
         std::cout << "Today: " << todaysDate.weekday()
                   << ", " << todaysDate << std::endl;

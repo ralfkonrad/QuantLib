@@ -133,7 +133,7 @@ BOOST_AUTO_TEST_CASE(testConstNotionalBasisSwapBuilderOptions) {
             .withPayDiscountCurve(vars.eurCurve)
             .withRecDiscountCurve(vars.usdCurve);
 
-    Date spotDate = TARGET().advance(TARGET().adjust(vars.today), 2 * Days);
+    Date spotDate = TARGET().advance(TARGET().adjust(vars.today), 2 * BusinessDays);
     Date expectedStart = TARGET().adjust(spotDate + 1 * Years, Following);
 
     BOOST_CHECK_EQUAL(swap->paySchedule().startDate(), expectedStart);
@@ -151,7 +151,7 @@ BOOST_AUTO_TEST_CASE(testConstNotionalBasisSwapBuilderOptions) {
     for (const auto& cf : swap->leg(0)) {
         auto c = ext::dynamic_pointer_cast<Coupon>(cf);
         if (c != nullptr)
-            BOOST_CHECK_EQUAL(c->date(), TARGET().advance(c->accrualEndDate(), 2 * Days));
+            BOOST_CHECK_EQUAL(c->date(), TARGET().advance(c->accrualEndDate(), 2 * BusinessDays));
     }
 
     BOOST_CHECK(std::isfinite(swap->NPV()));

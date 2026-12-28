@@ -983,7 +983,7 @@ void testDiscreteGeometricAveragePriceHeston(const ext::shared_ptr<PricingEngine
         Size futureFixings = int(std::floor(day/7.0));
         std::vector<Date> fixingDates(futureFixings);
 
-        Date expiryDate = today + day*Days;
+        Date expiryDate = today + day * CalendarDays;
 
         // I suppose "weekly fixings" roughly means this?
         for (int i=futureFixings-1; i>=0; i--) {
@@ -2833,7 +2833,7 @@ BOOST_AUTO_TEST_CASE(testAnalyticContinuousGeometricAveragePriceHeston) {
         Time day = days[i];
         Real expected = prices[i];
 
-        Date expiryDate = today + day*Days;
+        Date expiryDate = today + day * CalendarDays;
 
         ext::shared_ptr<Exercise> europeanExercise(new EuropeanExercise(expiryDate));
         ext::shared_ptr<StrikedTypePayoff> payoff(new PlainVanillaPayoff(type, strike));
@@ -2869,7 +2869,7 @@ BOOST_AUTO_TEST_CASE(testAnalyticContinuousGeometricAveragePriceHeston) {
         Time day = days[i];
         Real expected = prices_2[i];
 
-        Date expiryDate = today + day*Days;
+        Date expiryDate = today + day * CalendarDays;
 
         ext::shared_ptr<Exercise> europeanExercise(new EuropeanExercise(expiryDate));
         ext::shared_ptr<StrikedTypePayoff> payoff(new PlainVanillaPayoff(type, strike));
@@ -2929,7 +2929,7 @@ BOOST_AUTO_TEST_CASE(testAnalyticContinuousGeometricAveragePriceHeston) {
         Real expected = prices_3[i];
         Real tolerance = tol_3[i];
 
-        Date expiryDate = today + day*Days;
+        Date expiryDate = today + day * CalendarDays;
 
         ext::shared_ptr<Exercise> europeanExercise(new EuropeanExercise(expiryDate));
         ext::shared_ptr<StrikedTypePayoff> payoff(new PlainVanillaPayoff(type, strike));
@@ -3095,7 +3095,7 @@ BOOST_AUTO_TEST_CASE(testDiscreteGeometricAveragePriceHestonPastFixings) {
 
                 Size futureFixings = int(std::floor(days[day_index] / 30.0));
                 std::vector<Date> fixingDates(futureFixings);
-                Date expiryDate = today + days[day_index] * Days;
+                Date expiryDate = today + days[day_index] * CalendarDays;
 
                 for (int i=futureFixings-1; i>=0; i--) {
                     fixingDates[i] = expiryDate - i * 30;
@@ -3206,7 +3206,9 @@ BOOST_AUTO_TEST_CASE(testChoiAsianEngineVsMC) {
         Handle<BlackVolTermStructure>(
             ext::make_shared<BlackVarianceCurve>(
                 today,
-                std::vector<Date>({today + Period(1, Days), today + Period(100, Days), today + Period(13, Months)}),
+                std::vector<Date>({today + Period(1, CalendarDays),
+                                   today + Period(100, CalendarDays),
+                                   today + Period(13, Months)}),
                 std::vector<Real>({0.25, 0.5, 0.4}),
                 dc
             )

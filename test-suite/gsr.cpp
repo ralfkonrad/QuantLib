@@ -317,7 +317,7 @@ namespace {
         const Handle<YieldTermStructure> curve = gsrMonteCarloCurve(today);
         const auto index = ext::make_shared<Euribor6M>(curve);
         const Date expiry = calendar.adjust(today + 2 * Years);
-        const Date start = calendar.advance(expiry, 2 * Days);
+        const Date start = calendar.advance(expiry, 2 * BusinessDays);
         const Date end = calendar.advance(start, 5 * Years);
         const Schedule fixedSchedule(start, end, 1 * Years, calendar,
                                      ModifiedFollowing, ModifiedFollowing,
@@ -362,7 +362,7 @@ namespace {
         const auto sofr = ext::make_shared<Sofr>(curve);
         const Calendar calendar = sofr->fixingCalendar();
         const Date expiry = calendar.adjust(today + 2 * Years);
-        const Date start = calendar.advance(expiry, 10 * Days);
+        const Date start = calendar.advance(expiry, 10 * BusinessDays);
         const Date end = calendar.advance(start, 5 * Years);
         const Schedule schedule(start, end, 1 * Years, calendar,
                                 ModifiedFollowing, ModifiedFollowing,
@@ -389,9 +389,9 @@ namespace {
                 ? firstCoupon->accrualStartDate()
                 : calendar.advance(
                       firstCoupon->accrualStartDate(),
-                      -static_cast<Integer>(lookbackDays), Days);
+                      -static_cast<Integer>(lookbackDays), BusinessDays);
         const Date expectedPaymentDate = calendar.advance(
-            firstCoupon->accrualEndDate(), paymentLag, Days, Following);
+            firstCoupon->accrualEndDate(), paymentLag, BusinessDays, Following);
         BOOST_CHECK_EQUAL(firstCoupon->valueDates().front(), expectedRateStart);
         BOOST_CHECK_EQUAL(firstCoupon->date(), expectedPaymentDate);
         const auto model =
@@ -817,7 +817,7 @@ BOOST_AUTO_TEST_CASE(testSofrSwaptionObservationConventions) {
     for (Natural gapDays : {2, 5}) {
 
         Date expiry = calendar.adjust(today + 2 * Years);
-        Date start = calendar.advance(expiry, gapDays * Days);
+        Date start = calendar.advance(expiry, gapDays * BusinessDays);
         Date end = calendar.advance(start, 5 * Years);
         Schedule schedule(start, end, 1 * Years, calendar, ModifiedFollowing,
                           ModifiedFollowing, DateGeneration::Forward, false);
@@ -971,7 +971,7 @@ BOOST_AUTO_TEST_CASE(testOvernightIndexUnderlyingWithIborCoupons) {
     auto sofr = ext::make_shared<Sofr>(curve);
     Calendar calendar = sofr->fixingCalendar();
     Date expiry = calendar.adjust(today + 2 * Years);
-    Date start = calendar.advance(expiry, 2 * Days);
+    Date start = calendar.advance(expiry, 2 * BusinessDays);
     Date end = calendar.advance(start, 5 * Years);
     Schedule schedule(start, end, 1 * Years, calendar, ModifiedFollowing,
                       ModifiedFollowing, DateGeneration::Forward, false);
@@ -988,7 +988,7 @@ BOOST_AUTO_TEST_CASE(testOvernightIndexUnderlyingWithIborCoupons) {
     // dispatching on the SOFR index type instead would compound over each annual
     // schedule period and make the prices diverge.
     auto oneDayIndex = ext::make_shared<IborIndex>(
-        "SOFR-like", 1 * Days, sofr->fixingDays(), sofr->currency(), calendar,
+        "SOFR-like", 1 * BusinessDays, sofr->fixingDays(), sofr->currency(), calendar,
         Following, false, sofr->dayCounter(), curve);
     auto referenceSwap = ext::make_shared<VanillaSwap>(
         Swap::Payer, 1.0, schedule, 0.03, dc, schedule, oneDayIndex, 0.0, dc);
@@ -1031,7 +1031,7 @@ BOOST_AUTO_TEST_CASE(testSofrSwaptionPaymentLag) {
     auto sofr = ext::make_shared<Sofr>(curve);
     Calendar calendar = sofr->fixingCalendar();
     Date expiry = calendar.adjust(today + 3 * Years);
-    Date start = calendar.advance(expiry, 2 * Days);
+    Date start = calendar.advance(expiry, 2 * BusinessDays);
     Date end = calendar.advance(start, 5 * Years);
     Schedule schedule(start, end, 1 * Years, calendar, ModifiedFollowing,
                       ModifiedFollowing, DateGeneration::Forward, false);
@@ -1051,7 +1051,7 @@ BOOST_AUTO_TEST_CASE(testSofrSwaptionPaymentLag) {
         auto coupon = ext::dynamic_pointer_cast<OvernightIndexedCoupon>(cashflow);
         BOOST_REQUIRE(coupon != nullptr);
         Date expectedPayment =
-            calendar.advance(coupon->accrualEndDate(), 2 * Days, Following);
+            calendar.advance(coupon->accrualEndDate(), 2 * BusinessDays, Following);
         BOOST_CHECK_EQUAL(coupon->date(), expectedPayment);
         BOOST_CHECK(coupon->date() > coupon->accrualEndDate());
     }
@@ -1104,7 +1104,7 @@ BOOST_AUTO_TEST_CASE(testSofrSwaptionPaymentLag) {
         BOOST_REQUIRE(coupon != nullptr);
         BOOST_CHECK_EQUAL(
             coupon->date(),
-            calendar.advance(coupon->accrualEndDate(), 2 * Days, Following));
+            calendar.advance(coupon->accrualEndDate(), 2 * BusinessDays, Following));
     }
     auto variableSwaption =
         ext::make_shared<NonstandardSwaption>(variableSwap, exercise);
@@ -1180,7 +1180,7 @@ namespace {
         auto index = ext::make_shared<Euribor6M>(yts);
         Calendar calendar = index->fixingCalendar();
         Date settlement = calendar.advance(
-            Settings::instance().evaluationDate(), 2, Days);
+            Settings::instance().evaluationDate(), 2, BusinessDays);
         start = calendar.advance(settlement, 1, Years);
         Date maturity = calendar.advance(start, 30, Years);
         Schedule fixedSchedule(start, maturity, Period(Annual), calendar,
@@ -1316,7 +1316,7 @@ BOOST_AUTO_TEST_CASE(testCapFloorNonZeroSpreadConsistency) {
         flatRate(referenceDate, 0.02, Actual365Fixed()));
     auto index = ext::make_shared<Euribor>(6 * Months, yts);
 
-    Schedule schedule(referenceDate + 2 * Days, referenceDate + 5 * Years,
+    Schedule schedule(referenceDate + 2 * CalendarDays, referenceDate + 5 * Years,
                        6 * Months, index->fixingCalendar(), ModifiedFollowing,
                        ModifiedFollowing, DateGeneration::Forward, false);
 

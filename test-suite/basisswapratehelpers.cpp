@@ -157,7 +157,7 @@ void testIborIborBootstrap(bool bootstrapBaseCurve, Integer paymentLag = 0) {
     checkAnalyticQuoteSensitivities(helpers, bootstrappedCurve, "ibor-ibor basis swap");
 
     Date today = Settings::instance().evaluationDate();
-    Date spot = calendar.advance(today, settlementDays, Days);
+    Date spot = calendar.advance(today, settlementDays, BusinessDays);
 
     if (bootstrapBaseCurve) {
         baseIndex = ext::make_shared<USDLibor>(3 * Months, Handle<YieldTermStructure>(bootstrappedCurve));
@@ -265,7 +265,7 @@ void testOvernightIborBootstrap(bool externalDiscountCurve,
     }
 
     Date today = Settings::instance().evaluationDate();
-    Date spot = calendar.advance(today, settlementDays, Days);
+    Date spot = calendar.advance(today, settlementDays, BusinessDays);
 
     if (bootstrapBaseCurve) {
         baseIndex = ext::make_shared<Sofr>(Handle<YieldTermStructure>(bootstrappedCurve));
@@ -399,7 +399,7 @@ void testOvernightOvernightBootstrap(bool externalDiscountCurve,
     }
 
     Date today = Settings::instance().evaluationDate();
-    Date spot = calendar.advance(today, settlementDays, Days);
+    Date spot = calendar.advance(today, settlementDays, BusinessDays);
 
     for (Size i = 0; i < quotes.size(); ++i) {
         const auto& q = quotes[i];
@@ -606,7 +606,7 @@ BOOST_AUTO_TEST_CASE(testOvernightIborDateGenerationRule) {
     auto iborIndex = ext::make_shared<USDLibor>(1 * Years, curve);
     Handle<Quote> basis(ext::make_shared<SimpleQuote>(0.0010));
 
-    Date spot = calendar.advance(Settings::instance().evaluationDate(), 2, Days);
+    Date spot = calendar.advance(Settings::instance().evaluationDate(), 2, BusinessDays);
 
     // 18M against an annual frequency leaves a six-month stub
     OvernightIborBasisSwapRateHelper backwardHelper(
@@ -1017,7 +1017,7 @@ BOOST_AUTO_TEST_CASE(testOvernightOvernightDateGenerationRule) {
         return ext::dynamic_pointer_cast<Coupon>(helper.swap()->leg(leg).front())
             ->accrualEndDate();
     };
-    Date spot = calendar.advance(Settings::instance().evaluationDate(), 2, Days);
+    Date spot = calendar.advance(Settings::instance().evaluationDate(), 2, BusinessDays);
     for (Size i = 0; i < 2; ++i) {
         BOOST_CHECK_EQUAL(backwardHelper.swap()->leg(i).size(), 2);
         BOOST_CHECK_EQUAL(defaultHelper.swap()->leg(i).size(), 2);
@@ -1138,7 +1138,7 @@ BOOST_AUTO_TEST_CASE(testOvernightIborMarginOnIborLeg) {
         (0, calendar, helpers, Actual365Fixed());
 
     Date today = Settings::instance().evaluationDate();
-    Date spot = calendar.advance(today, settlementDays, Days);
+    Date spot = calendar.advance(today, settlementDays, BusinessDays);
 
     otherIndex = ext::make_shared<USDLibor>(6 * Months,
                                             Handle<YieldTermStructure>(bootstrappedCurve));

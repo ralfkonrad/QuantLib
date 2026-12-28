@@ -183,10 +183,11 @@ BOOST_AUTO_TEST_CASE(testEuropeanKnownValue) {
     auto vol = ext::make_shared<SimpleQuote>(0.0);
     Handle<BlackVolTermStructure> volTS(flatVol(vol, dc));
 
-    Date exDate = today + 180 * Days;
+    Date exDate = today + 180 * CalendarDays;
     ext::shared_ptr<Exercise> exercise(new EuropeanExercise(exDate));
 
-    std::vector<Date> dividendDates = {today + 2 * 30 * Days, today + 5 * 30 * Days};
+    std::vector<Date> dividendDates = {today + 2 * 30 * CalendarDays,
+                                       today + 5 * 30 * CalendarDays};
     std::vector<Real> dividends = {0.50, 0.50};
 
     ext::shared_ptr<StrikedTypePayoff> payoff(
@@ -1174,7 +1175,7 @@ BOOST_AUTO_TEST_CASE(testCashDividendEuropeanEngineWithManyDividends) {
 
     while (dividendDates.back() < maturityDate + Period(1, Months)) {
         dividendDates.emplace_back(
-            dividendDates.back() + Period(1 + rng.nextInt32() % 5, Days)
+            dividendDates.back() + Period(1 + rng.nextInt32() % 5, CalendarDays)
         );
         dividendAmounts.emplace_back(0.1*rng.nextReal());
     }
@@ -1235,8 +1236,8 @@ BOOST_AUTO_TEST_CASE(testCashDividendEuropeanEngineWithSingleDividends) {
 
     const std::vector<Real> dividendAmounts{5.0};
     for (Date divDate: {
-        today - Period(1, Days), today, today + Period(1, Days),
-        today + Period(6, Months), maturityDate, maturityDate + Period(1, Days)}
+        today - Period(1, CalendarDays), today, today + Period(1, CalendarDays),
+        today + Period(6, Months), maturityDate, maturityDate + Period(1, CalendarDays)}
     )
     for (const auto cashDivModel: {
         CashDividendEuropeanEngine::Spot, CashDividendEuropeanEngine::Escrowed

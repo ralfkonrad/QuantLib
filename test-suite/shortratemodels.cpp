@@ -342,7 +342,7 @@ BOOST_AUTO_TEST_CASE(testSwaps) {
     today = calendar.adjust(today);
     Settings::instance().evaluationDate() = today;
 
-    Date settlement = calendar.advance(today,2,Days);
+    Date settlement = calendar.advance(today, 2, BusinessDays);
 
     std::vector<Date> dates = {
         settlement,
@@ -393,7 +393,7 @@ BOOST_AUTO_TEST_CASE(testSwaps) {
 
         Date startDate = calendar.advance(settlement,start[i],Months);
         if (startDate < today) {
-            Date fixingDate = calendar.advance(startDate,-2,Days);
+            Date fixingDate = calendar.advance(startDate, -2, BusinessDays);
             euribor->addFixing(fixingDate, 0.03);
         }
 

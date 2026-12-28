@@ -230,7 +230,7 @@ ext::shared_ptr<ConstNotionalCrossCurrencyFixedVsFloatingSwap> makeFixFloatXCCYS
     // Swap start and end date
     Date referenceDate = Settings::instance().evaluationDate();
     referenceDate = payCalendar.adjust(referenceDate);
-    Date start = payCalendar.advance(referenceDate, 2 * Days);
+    Date start = payCalendar.advance(referenceDate, 2 * BusinessDays);
     Date end = start + 5 * Years;
 
     // Fixed TRY schedule

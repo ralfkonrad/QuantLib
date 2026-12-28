@@ -117,7 +117,7 @@ int main(int, char* []) {
         Natural bondSettlementDays = 0;
         Natural curveSettlementDays = 0;
 
-        Date bondSettlementDate = calendar.advance(today, bondSettlementDays*Days);
+        Date bondSettlementDate = calendar.advance(today, bondSettlementDays * BusinessDays);
 
         cout << endl;
         cout << "Today's date: " << today << endl;
@@ -363,7 +363,7 @@ int main(int, char* []) {
 
         today = calendar.advance(origToday,23,Months,convention);
         Settings::instance().evaluationDate() = today;
-        bondSettlementDate = calendar.advance(today, bondSettlementDays*Days);
+        bondSettlementDate = calendar.advance(today, bondSettlementDays * BusinessDays);
 
         printOutput("(a) exponential splines", ts1);
 
@@ -462,7 +462,7 @@ int main(int, char* []) {
 
         today = calendar.advance(origToday,24,Months,convention);
         Settings::instance().evaluationDate() = today;
-        bondSettlementDate = calendar.advance(today, bondSettlementDays*Days);
+        bondSettlementDate = calendar.advance(today, bondSettlementDays * BusinessDays);
 
         auto ts00 = ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(curveSettlementDays,
                                                           calendar,

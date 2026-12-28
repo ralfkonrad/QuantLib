@@ -189,11 +189,11 @@ BOOST_AUTO_TEST_CASE(testIllustrative1DExample) {
             speed, vol, x0, level);
 
     std::vector<Date> maturityDates = {
-        today + Period(18, Days),
-        today + Period(90, Days),
-        today + Period(180, Days),
-        today + Period(360, Days),
-        today + Period(720, Days)
+        today + Period(18, CalendarDays),
+        today + Period(90, CalendarDays),
+        today + Period(180, CalendarDays),
+        today + Period(360, CalendarDays),
+        today + Period(720, CalendarDays)
     };
 
     const NormalCLVModel m(bsProcess, ouProcess, maturityDates, 4);

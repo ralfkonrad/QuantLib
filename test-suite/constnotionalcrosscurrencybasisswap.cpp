@@ -307,7 +307,7 @@ ext::shared_ptr<ConstNotionalCrossCurrencyBasisSwap> makeBasisXCCY(Rate spotFx, 
     JointCalendar payCalendar = JointCalendar(UnitedStates(UnitedStates::Settlement), UnitedKingdom());
     Date referenceDate = Settings::instance().evaluationDate();
     referenceDate = payCalendar.adjust(referenceDate);
-    Date start = payCalendar.advance(referenceDate, 2 * Days);
+    Date start = payCalendar.advance(referenceDate, 2 * BusinessDays);
     Date end = start + 5 * Years;
     Schedule schedule(start, end, 3 * Months, payCalendar, ModifiedFollowing, ModifiedFollowing,
                       DateGeneration::Backward, false);
@@ -332,7 +332,7 @@ ext::shared_ptr<ConstNotionalCrossCurrencyBasisSwap> makeONBasisXCCY(Rate spotFx
     JointCalendar payCalendar = JointCalendar(UnitedStates(UnitedStates::Settlement), UnitedKingdom());
     Date referenceDate = Settings::instance().evaluationDate();
     referenceDate = payCalendar.adjust(referenceDate);
-    Date start = payCalendar.advance(referenceDate, 2 * Days);
+    Date start = payCalendar.advance(referenceDate, 2 * BusinessDays);
     Date end = start + 5 * Years;
     Schedule schedule(start, end, 3 * Months, payCalendar, ModifiedFollowing, ModifiedFollowing,
                       DateGeneration::Backward, false);

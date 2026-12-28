@@ -523,7 +523,7 @@ BOOST_AUTO_TEST_CASE(testMissingHistoricalFixing) {
     while (missingFixingDate < vars.today &&
            (!calendar.isBusinessDay(missingFixingDate) ||
             pastFixings[missingFixingDate] != Null<Real>())) {
-        missingFixingDate = calendar.advance(missingFixingDate, 1, Days);
+        missingFixingDate = calendar.advance(missingFixingDate, 1, BusinessDays);
     }
 
     BOOST_REQUIRE(missingFixingDate < vars.today);
@@ -531,8 +531,8 @@ BOOST_AUTO_TEST_CASE(testMissingHistoricalFixing) {
     // Move the accrual start forward by fixingDays so that its first
     // fixing date is the missing historical date.
     const Date startDate = calendar.advance(
-        missingFixingDate, vars.sofr->fixingDays(), Days);
-    const Date endDate = calendar.advance(startDate, 1, Days);
+        missingFixingDate, vars.sofr->fixingDays(), BusinessDays);
+    const Date endDate = calendar.advance(startDate, 1, BusinessDays);
 
     auto compoundedCoupon = vars.makeCoupon(startDate, endDate);
     auto simpleCoupon = vars.makeCoupon(
@@ -1902,7 +1902,7 @@ BOOST_AUTO_TEST_CASE(testDailyCompoundedSpreadForecast) {
     // Enumerate contractual business-day periods, independently of coupon dates.
     std::vector<Date> dates(1, start);
     while (dates.back() < end)
-        dates.push_back(calendar.advance(dates.back(), 1, Days));
+        dates.push_back(calendar.advance(dates.back(), 1, BusinessDays));
     const Size n = dates.size() - 1;
 
     for (const Date& today : std::vector<Date>{Date(1, September, 2026),
@@ -1918,14 +1918,14 @@ BOOST_AUTO_TEST_CASE(testDailyCompoundedSpreadForecast) {
             std::vector<Date> observed;
             observed.reserve(dates.size());
             for (const Date& d : dates)
-                observed.push_back(calendar.advance(d, -Integer(lookback), Days));
+                observed.push_back(calendar.advance(d, -Integer(lookback), BusinessDays));
             std::vector<Rate> rates(n);
             for (Size i = 0; i < n; ++i) {
                 if (observed[i] <= today) {
                     rates[i] = 0.021 + 0.00007 * Real(i);
                     index->addFixing(observed[i], rates[i]);
                 } else {
-                    const Date next = calendar.advance(observed[i], 1, Days);
+                    const Date next = calendar.advance(observed[i], 1, BusinessDays);
                     rates[i] = (curve->discount(observed[i]) / curve->discount(next) - 1.0) /
                                dc.yearFraction(observed[i], next);
                 }
@@ -2138,7 +2138,7 @@ BOOST_AUTO_TEST_CASE(testOvernightIndexedCouponPaymentBeforeAccrualEnd) {
 
     Calendar cal = WeekendsOnly();
     Date accrualEnd = cal.advance(accrualStart, Period(6, Months));
-    Date paymentDate = cal.advance(accrualEnd, Period(-1, Days));
+    Date paymentDate = cal.advance(accrualEnd, Period(-1, BusinessDays));
 
     BOOST_CHECK_EXCEPTION(
         OvernightIndexedCoupon(paymentDate, 1.0,
@@ -2156,7 +2156,7 @@ BOOST_AUTO_TEST_CASE(testInterestCalculatedAccrualDateFixingHoliday) {
     Schedule sch = MakeSchedule()
         .from(Date(15, October, 2021))
         .to(Date(14, April, 2023))
-        .withTenor(1 * Days)
+        .withTenor(1 * CalendarDays)
         .withCalendar(fixingCal)
         .withConvention(sofr->businessDayConvention())
         .forwards();
@@ -2181,7 +2181,7 @@ BOOST_AUTO_TEST_CASE(testInterestCalculatedAccrualDateFixingHoliday) {
         return 1.0 + rate * yearFraction;
     };
     const auto payDate = [&](Date endDate) {
-        return fixingCal.advance(endDate, 2, Days);
+        return fixingCal.advance(endDate, 2, BusinessDays);
     };
     for (const auto& tc : cases) {
         BOOST_CHECK(fixingCal.isHoliday(tc.splitAt));
@@ -2862,7 +2862,7 @@ BOOST_AUTO_TEST_CASE(testInterestCalculatedAccrualDateFixingHolidayAccruals) {
         const auto& dc = tc.dayCounter.empty() ? vars.sofr->dayCounter() : tc.dayCounter;
         return vars.makeCoupon(tc.startDate, tc.endDate, tc.lookbackDays, tc.lockoutDays, tc.obsShift,
                                telescopicValueDates, RateAveraging::Compound,
-                               fedCal.advance(tc.endDate, 2, Days), 10000000.0, dc);
+                               fedCal.advance(tc.endDate, 2, BusinessDays), 10000000.0, dc);
     };
 
     const auto checkAccruals = [](const ext::shared_ptr<OvernightIndexedCoupon>& cpn,
@@ -3057,8 +3057,8 @@ BOOST_AUTO_TEST_CASE(testRequiredTodaysFixing) {
                             today, historyState == 1 ? Real(Null<Real>()) : Real(0.11));
                     for (bool enforce : {false, true}) {
                         Settings::instance().enforcesTodaysHistoricFixings() = enforce;
-                        const Date start = calendar.advance(today, lookback, Days);
-                        const Date end = calendar.advance(start, 25, Days);
+                        const Date start = calendar.advance(today, lookback, BusinessDays);
+                        const Date end = calendar.advance(start, 25, BusinessDays);
                         const OvernightIndexedCoupon coupon(
                             end, 10000.0, start, end, index, 1.0, 0.0, Date(), Date(),
                             Actual360(), telescopic, RateAveraging::Compound, lookback, 0, shift);
@@ -3075,23 +3075,25 @@ BOOST_AUTO_TEST_CASE(testRequiredTodaysFixing) {
                                 // no coupon schedule or index/pricer forecasting is used.
                                 Real factor = 1.0;
                                 for (Integer i = 0; i < 25; ++i) {
-                                    const Date observation = calendar.advance(today, i, Days);
+                                    const Date observation =
+                                        calendar.advance(today, i, BusinessDays);
                                     const Date nextObservation =
-                                        calendar.advance(today, i + 1, Days);
+                                        calendar.advance(today, i + 1, BusinessDays);
                                     const Time depositSpan =
                                         Actual360().yearFraction(observation, nextObservation);
                                     const Rate forecast = (curve->discount(observation) /
                                         curve->discount(nextObservation) - 1.0) / depositSpan;
                                     const Rate fixing =
                                         i == 0 && historyState == 2 ? Real(0.11) : forecast;
-                                    const Date accrual = calendar.advance(start, i, Days);
-                                    const Date nextAccrual = calendar.advance(start, i + 1, Days);
+                                    const Date accrual = calendar.advance(start, i, BusinessDays);
+                                    const Date nextAccrual =
+                                        calendar.advance(start, i + 1, BusinessDays);
                                     const Time span = shift ? depositSpan :
                                         Actual360().yearFraction(accrual, nextAccrual);
                                     factor *= 1.0 + fixing * span;
                                 }
                                 const Date rateStart = shift ? today : start;
-                                const Date rateEnd = calendar.advance(rateStart, 25, Days);
+                                const Date rateEnd = calendar.advance(rateStart, 25, BusinessDays);
                                 const Time tau = Actual360().yearFraction(rateStart, rateEnd);
                                 QL_CHECK_SMALL(coupon.rate() - (factor - 1.0) / tau, 1.0e-11);
                             }
@@ -3104,8 +3106,8 @@ BOOST_AUTO_TEST_CASE(testRequiredTodaysFixing) {
     // A coupon whose first observation is tomorrow does not require today's fixing.
     index->clearFixings();
     Settings::instance().enforcesTodaysHistoricFixings() = true;
-    const Date tomorrow = calendar.advance(today, 1, Days);
-    const Date end = calendar.advance(tomorrow, 10, Days);
+    const Date tomorrow = calendar.advance(today, 1, BusinessDays);
+    const Date end = calendar.advance(tomorrow, 10, BusinessDays);
     const OvernightIndexedCoupon future(end, 10000.0, tomorrow, end, index);
     BOOST_CHECK_NO_THROW(future.rate());
 }

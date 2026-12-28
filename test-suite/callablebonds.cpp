@@ -56,7 +56,7 @@ struct Globals {
 
     Date issueDate() const {
         // ensure that we're in mid-coupon
-        return calendar.adjust(today - 100*Days);
+        return calendar.adjust(today - 100 * CalendarDays);
     }
 
     Date maturityDate() const {
@@ -90,7 +90,7 @@ struct Globals {
         rollingConvention = ModifiedFollowing;
 
         today = Settings::instance().evaluationDate();
-        settlement = calendar.advance(today,2,Days);
+        settlement = calendar.advance(today, 2, BusinessDays);
     }
 };
 
@@ -557,7 +557,7 @@ BOOST_AUTO_TEST_CASE(testCached) {
 
     vars.today = Date(3,June,2004);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today,3,Days);
+    vars.settlement = vars.calendar.advance(vars.today, 3, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.032));
     vars.model.linkTo(ext::make_shared<HullWhite>(vars.termStructure));
@@ -674,7 +674,7 @@ BOOST_AUTO_TEST_CASE(testSnappingExerciseDate2ClosestCouponDate) {
         auto faceAmount = 100.00;
         auto redemption = faceAmount;
         auto maturityDate = Date(14, Feb, 2026);
-        auto issueDate = settlementDate - 2 * 366 * Days;
+        auto issueDate = settlementDate - 2 * 366 * CalendarDays;
         Schedule schedule = MakeSchedule()
                                 .from(issueDate)
                                 .to(maturityDate)
@@ -721,7 +721,7 @@ BOOST_AUTO_TEST_CASE(testSnappingExerciseDate2ClosestCouponDate) {
     ext::shared_ptr<FixedRateBond> fixedRateBond;
 
     for (int i = -10; i < 11; i++) {
-        auto callDate = initialCallDate + i * Days;
+        auto callDate = initialCallDate + i * CalendarDays;
         if (calendar.isBusinessDay(callDate)) {
             makeBonds(callDate, fixedRateBond, callableBond);
             auto npvFixedRateBond = fixedRateBond->NPV();
@@ -758,7 +758,7 @@ BOOST_AUTO_TEST_CASE(testUnexercisableCallability) {
 
     vars.today = Date(3, June, 2004);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, 3, Days);
+    vars.settlement = vars.calendar.advance(vars.today, 3, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.032));
     vars.model.linkTo(ext::make_shared<HullWhite>(vars.termStructure));
@@ -822,7 +822,7 @@ BOOST_AUTO_TEST_CASE(testCallabilityTypeAfterSettledCallability) {
 
     vars.today = Date(3, June, 2004);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, 3, Days);
+    vars.settlement = vars.calendar.advance(vars.today, 3, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.032));
     vars.model.linkTo(ext::make_shared<HullWhite>(vars.termStructure));
@@ -884,7 +884,7 @@ BOOST_AUTO_TEST_CASE(testBlackEngine) {
 
     vars.today = Date(20, September, 2022);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, 3, Days);
+    vars.settlement = vars.calendar.advance(vars.today, 3, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.03));
 
@@ -994,7 +994,7 @@ BOOST_AUTO_TEST_CASE(testBlackEngineDeepInTheMoney) {
 
     vars.today = Date(20, September, 2022);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, 3, Days);
+    vars.settlement = vars.calendar.advance(vars.today, 3, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.05));
 
@@ -1051,7 +1051,7 @@ BOOST_AUTO_TEST_CASE(testCallableFixedRateBondWithArbitrarySchedule) {
     Natural settlementDays = 2;
     vars.today = Date(10, Jan, 2020);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, settlementDays, Days);
+    vars.settlement = vars.calendar.advance(vars.today, settlementDays, BusinessDays);
 
     vars.termStructure.linkTo(vars.makeFlatCurve(0.03));
     vars.model.linkTo(ext::make_shared<HullWhite>(vars.termStructure));
@@ -1092,7 +1092,7 @@ BOOST_AUTO_TEST_CASE(testCallableBondOasWithDifferentNotinals) {
     Natural settlementDays = 2;
     vars.today = Date(10, Jan, 2020);
     Settings::instance().evaluationDate() = vars.today;
-    vars.settlement = vars.calendar.advance(vars.today, settlementDays, Days);
+    vars.settlement = vars.calendar.advance(vars.today, settlementDays, BusinessDays);
 
     std::vector<Rate> coupons(1, 0.055);
     DayCounter dc = vars.dayCounter;
@@ -1177,7 +1177,7 @@ BOOST_AUTO_TEST_CASE(testOasContinuityThroughExCouponWindow) {
     auto dc = Thirty360(Thirty360::BondBasis);
     auto bdc = Unadjusted;
     auto frequency = Quarterly;
-    Period exCouponPeriod(14, Days);
+    Period exCouponPeriod(14, CalendarDays);
 
     auto issueDate = today;
     auto maturityDate = Date(31, January, 2029);
@@ -1204,8 +1204,8 @@ BOOST_AUTO_TEST_CASE(testOasContinuityThroughExCouponWindow) {
     Date exCouponDate = firstPaymentDate - exCouponPeriod;
 
     // Sweep call date from 1 week before ex-coupon to 1 week after payment
-    Date sweepStart = exCouponDate - 7 * Days;
-    Date sweepEnd = firstPaymentDate + 7 * Days;
+    Date sweepStart = exCouponDate - 7 * CalendarDays;
+    Date sweepEnd = firstPaymentDate + 7 * CalendarDays;
 
     Real cleanPrice = 100.0;
     Compounding compounding = Compounded;

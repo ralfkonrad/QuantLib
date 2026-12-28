@@ -59,7 +59,7 @@ struct CommonVars {
         today =Date(9,June,2009);
         compounding = Continuous;
         dayCount = Actual360();
-        settlementDate = calendar.advance(today,settlementDays,Days);
+        settlementDate = calendar.advance(today, settlementDays, BusinessDays);
 
         Settings::instance().evaluationDate() = today;
 
@@ -68,7 +68,7 @@ struct CommonVars {
         std::vector<Rate> rates(1, 0.035);
         std::vector<Date> dates(1, settlementDate);
         for (Size i = 0; i < 8; ++i) {
-            dates.push_back(calendar.advance(today,ts[i],Days));
+            dates.push_back(calendar.advance(today, ts[i], BusinessDays));
             rates.push_back(r[i]);
         }
         termStructure = ext::make_shared<ZeroCurve>(dates, rates, dayCount);
@@ -164,12 +164,12 @@ BOOST_AUTO_TEST_CASE(testLinearInterpolationMultipleSpreads) {
         Handle<Quote>(spread3), Handle<Quote>(spread4),
     };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 90, Days),
-                                     vars.calendar.advance(vars.today, 150, Days),
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 90, BusinessDays),
+                                     vars.calendar.advance(vars.today, 150, BusinessDays),
                                      vars.calendar.advance(vars.today, 30, Months),
                                      vars.calendar.advance(vars.today, 40, Months)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 120, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 120, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<PiecewiseZeroSpreadedTermStructure>(
@@ -202,19 +202,19 @@ BOOST_AUTO_TEST_CASE(testLinearInterpolation) {
     auto spread2 = ext::make_shared<SimpleQuote>(0.03);
     std::vector<Handle<Quote> > spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100, Days),
-                                     vars.calendar.advance(vars.today, 150, Days)};
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100, BusinessDays),
+                                     vars.calendar.advance(vars.today, 150, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 120, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 120, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<InterpolatedPiecewiseZeroSpreadedTermStructure<Linear> >(
                         Handle<YieldTermStructure>(vars.termStructure),
                         spreads, spreadDates);
 
-    Date d0 = vars.calendar.advance(vars.today, 100,  Days);
-    Date d1 = vars.calendar.advance(vars.today, 150,  Days);
-    Date d2 = vars.calendar.advance(vars.today, 120,  Days);
+    Date d0 = vars.calendar.advance(vars.today, 100, BusinessDays);
+    Date d1 = vars.calendar.advance(vars.today, 150, BusinessDays);
+    Date d2 = vars.calendar.advance(vars.today, 120, BusinessDays);
 
     Real m = (0.03-0.02)/vars.dayCount.yearFraction(d0,d1);
     Real expectedRate = m * vars.dayCount.yearFraction(d0, d2) + 0.054;
@@ -243,10 +243,10 @@ BOOST_AUTO_TEST_CASE(testForwardFlatInterpolation) {
     auto spread2 = ext::make_shared<SimpleQuote>(0.03);
     std::vector<Handle<Quote> > spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 75, Days),
-                                     vars.calendar.advance(vars.today, 260, Days)};
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 75, BusinessDays),
+                                     vars.calendar.advance(vars.today, 260, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 100, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 100, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<InterpolatedPiecewiseZeroSpreadedTermStructure<ForwardFlat> >(
@@ -282,11 +282,11 @@ BOOST_AUTO_TEST_CASE(testBackwardFlatInterpolation) {
         Handle<Quote>(spread1), Handle<Quote>(spread2), Handle<Quote>(spread3)
     };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100, Days),
-                                     vars.calendar.advance(vars.today, 200, Days),
-                                     vars.calendar.advance(vars.today, 300, Days)};
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100, BusinessDays),
+                                     vars.calendar.advance(vars.today, 200, BusinessDays),
+                                     vars.calendar.advance(vars.today, 300, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 110, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 110, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<InterpolatedPiecewiseZeroSpreadedTermStructure<BackwardFlat> >(
@@ -319,10 +319,10 @@ BOOST_AUTO_TEST_CASE(testDefaultInterpolation) {
     auto spread2 = ext::make_shared<SimpleQuote>(0.02);
     std::vector<Handle<Quote> > spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 75,  Days),
-                                     vars.calendar.advance(vars.today, 160, Days)};
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 75, BusinessDays),
+                                     vars.calendar.advance(vars.today, 160, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 100, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 100, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<PiecewiseZeroSpreadedTermStructure>(
@@ -431,10 +431,10 @@ BOOST_AUTO_TEST_CASE(testQuoteChanging) {
     auto spread2 = ext::make_shared<SimpleQuote>(0.03);
     std::vector<Handle<Quote> > spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
-    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100,  Days),
-                                     vars.calendar.advance(vars.today, 150, Days)};
+    std::vector<Date> spreadDates = {vars.calendar.advance(vars.today, 100, BusinessDays),
+                                     vars.calendar.advance(vars.today, 150, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(vars.today, 120, Days);
+    Date interpolationDate = vars.calendar.advance(vars.today, 120, BusinessDays);
 
     ext::shared_ptr<ZeroYieldStructure> spreadedTermStructure =
         ext::make_shared<InterpolatedPiecewiseZeroSpreadedTermStructure<BackwardFlat> >(

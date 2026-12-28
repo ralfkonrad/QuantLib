@@ -88,7 +88,7 @@ void example01() {
     tenors.push_back(1 * Years);
     tenors.push_back(2 * Years);
 
-    Date settlementDate = calendar.advance(todaysDate, settlementDays, Days);
+    Date settlementDate = calendar.advance(todaysDate, settlementDays, BusinessDays);
     vector<Date> maturities;
     maturities.reserve(4);
     for (Size i = 0; i < 4; i++) {

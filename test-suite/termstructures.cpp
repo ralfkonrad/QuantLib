@@ -69,7 +69,7 @@ struct CommonVars {
         settlementDays = 2;
         Date today = calendar.adjust(Date::todaysDate());
         Settings::instance().evaluationDate() = today;
-        Date settlement = calendar.advance(today,settlementDays,Days);
+        Date settlement = calendar.advance(today, settlementDays, BusinessDays);
         Datum depositData[] = {
             { 1, Months, 4.581 },
             { 2, Months, 4.573 },
@@ -171,7 +171,7 @@ BOOST_AUTO_TEST_CASE(testImplied) {
     Date today = Settings::instance().evaluationDate();
     Date newToday = today + 3*Years;
     Date newSettlement = vars.calendar.advance(newToday,
-                                               vars.settlementDays,Days);
+                                               vars.settlementDays,BusinessDays);
     Date testDate = newSettlement + 5*Years;
     ext::shared_ptr<YieldTermStructure> implied(
         new ImpliedTermStructure(Handle<YieldTermStructure>(vars.termStructure),
@@ -199,7 +199,7 @@ BOOST_AUTO_TEST_CASE(testImpliedObs) {
     Date today = Settings::instance().evaluationDate();
     Date newToday = today + 3*Years;
     Date newSettlement = vars.calendar.advance(newToday,
-                                               vars.settlementDays,Days);
+                                               vars.settlementDays,BusinessDays);
     RelinkableHandle<YieldTermStructure> h;
     ext::shared_ptr<YieldTermStructure> implied(
                                   new ImpliedTermStructure(h, newSettlement));
@@ -338,16 +338,16 @@ BOOST_AUTO_TEST_CASE(testLinearInterpolationSpreadedForwardRate) {
     auto calendar = vars.calendar;
     auto dc = vars.termStructure->dayCounter();
     Date today = Settings::instance().evaluationDate();
-    Date settlement = calendar.advance(today, vars.settlementDays, Days);
+    Date settlement = calendar.advance(today, vars.settlementDays, BusinessDays);
     auto spread1 = ext::make_shared<SimpleQuote>(0.02);
     auto spread2 = ext::make_shared<SimpleQuote>(0.03);
     std::vector<Handle<Quote>> spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
     // Define the dates where spreads are specified
-    std::vector<Date> spreadDates = { vars.calendar.advance(today, 100, Days),
-                                      vars.calendar.advance(today, 150, Days) };
+    std::vector<Date> spreadDates = {vars.calendar.advance(today, 100, BusinessDays),
+                                     vars.calendar.advance(today, 150, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(today, 120, Days);
+    Date interpolationDate = vars.calendar.advance(today, 120, BusinessDays);
 
     // Create the forward spreaded term structure
     ext::shared_ptr<YieldTermStructure> spreadedTermStructure =
@@ -356,9 +356,9 @@ BOOST_AUTO_TEST_CASE(testLinearInterpolationSpreadedForwardRate) {
                         spreads, spreadDates);
 
     // Reference dates
-    Date d0 = vars.calendar.advance(today, 100, Days);
-    Date d1 = vars.calendar.advance(today, 150, Days);
-    Date d2 = vars.calendar.advance(today, 120, Days);
+    Date d0 = vars.calendar.advance(today, 100, BusinessDays);
+    Date d1 = vars.calendar.advance(today, 150, BusinessDays);
+    Date d2 = vars.calendar.advance(today, 120, BusinessDays);
 
     // Compute expected interpolated forward rate
     Real time0 = dc.yearFraction(settlement, d0);
@@ -396,10 +396,10 @@ BOOST_AUTO_TEST_CASE(testForwardFlatInterpolationSpreadedForwardRate) {
     std::vector<Handle<Quote>> spreads = { Handle<Quote>(spread1), Handle<Quote>(spread2) };
 
     // Define the spread dates
-    std::vector<Date> spreadDates = { vars.calendar.advance(today, 75, Days),
-                                      vars.calendar.advance(today, 260, Days) };
+    std::vector<Date> spreadDates = {vars.calendar.advance(today, 75, BusinessDays),
+                                     vars.calendar.advance(today, 260, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(today, 100, Days);
+    Date interpolationDate = vars.calendar.advance(today, 100, BusinessDays);
 
     // Create the forward spreaded term structure using ForwardFlat interpolation
     ext::shared_ptr<YieldTermStructure> spreadedTermStructure =
@@ -442,11 +442,11 @@ BOOST_AUTO_TEST_CASE(testBackwardFlatInterpolationSpreadedForwardRate) {
     };
 
     // Define the spread dates
-    std::vector<Date> spreadDates = { vars.calendar.advance(today, 100, Days),
-                                      vars.calendar.advance(today, 200, Days),
-                                      vars.calendar.advance(today, 300, Days) };
+    std::vector<Date> spreadDates = {vars.calendar.advance(today, 100, BusinessDays),
+                                     vars.calendar.advance(today, 200, BusinessDays),
+                                     vars.calendar.advance(today, 300, BusinessDays)};
 
-    Date interpolationDate = vars.calendar.advance(today, 110, Days);
+    Date interpolationDate = vars.calendar.advance(today, 110, BusinessDays);
 
     ext::shared_ptr<YieldTermStructure> spreadedTermStructure =
         ext::make_shared<InterpolatedPiecewiseForwardSpreadedTermStructure<BackwardFlat>>(

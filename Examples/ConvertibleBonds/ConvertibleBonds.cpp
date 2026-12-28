@@ -57,7 +57,7 @@ int main(int, char* []) {
         Date today = calendar.adjust(Date::todaysDate());
 
         Settings::instance().evaluationDate() = today;
-        Date settlementDate = calendar.advance(today, settlementDays, Days);
+        Date settlementDate = calendar.advance(today, settlementDays, BusinessDays);
         Date exerciseDate = calendar.advance(settlementDate, length, Years);
         Date issueDate = calendar.advance(exerciseDate, -length, Years);
 

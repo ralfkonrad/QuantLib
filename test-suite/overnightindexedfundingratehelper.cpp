@@ -144,10 +144,10 @@ BOOST_AUTO_TEST_CASE(testUsdCofStyleBootstrap) {
     for (Size i = 0; i < analytic.size(); ++i)
         BOOST_CHECK_MESSAGE(analytic[i], "row " << i << " fell back to a numerical Jacobian");
 
-    Date start = calendar.advance(today, 2, Days, Following);
+    Date start = calendar.advance(today, 2, BusinessDays, Following);
     for (Size i = 0; i < quotes.size(); ++i) {
         Date maturity = calendar.advance(start, quotes[i].tenor, ModifiedFollowing, false);
-        Date expectedPillar = calendar.advance(maturity, 2, Days, Following);
+        Date expectedPillar = calendar.advance(maturity, 2, BusinessDays, Following);
         BOOST_CHECK_EQUAL(fundingHelpers[i]->pillarDate(), expectedPillar);
         Real calculated = fundingHelpers[i]->impliedQuote();
         if (std::fabs(calculated - quotes[i].margin) > 1.0e-11) {
@@ -178,9 +178,9 @@ BOOST_AUTO_TEST_CASE(testLaggedCashFlowsAndDatedConstructor) {
     auto swap = helper->swap();
     const Leg& overnightLeg = swap->leg(0);
     const Leg& exchanges = swap->leg(1);
-    Date expectedInitial = calendar.advance(start, 2, Days, Following);
+    Date expectedInitial = calendar.advance(start, 2, BusinessDays, Following);
     Date expectedFinal =
-        calendar.advance(calendar.adjust(end, ModifiedFollowing), 2, Days, Following);
+        calendar.advance(calendar.adjust(end, ModifiedFollowing), 2, BusinessDays, Following);
 
     BOOST_CHECK_EQUAL(exchanges.size(), 2);
     BOOST_CHECK_EQUAL(exchanges.front()->date(), expectedInitial);
@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE(testSameDayOvernightPillar) {
 
     Spread margin = 0.0004;
     auto helper = ext::make_shared<OvernightIndexedFundingRateHelper>(
-        margin, 1 * Days, 0, calendar, Following, false, aonia, 12 * Months,
+        margin, 1 * CalendarDays, 0, calendar, Following, false, aonia, 12 * Months,
         Actual365Fixed(), 0, true);
     std::vector<ext::shared_ptr<RateHelper>> helpers = {helper};
     auto curve = ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(

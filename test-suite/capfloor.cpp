@@ -79,7 +79,7 @@ struct CommonVars {
         Date today = Settings::instance().evaluationDate();
         Natural settlementDays = 2;
         fixingDays = 2;
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         termStructure.linkTo(flatRate(settlement,0.05,
                                       ActualActual(ActualActual::ISDA)));
     }

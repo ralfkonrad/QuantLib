@@ -116,7 +116,7 @@ Handle<YieldTermStructure> md0Yts() {
                       0.02234, 0.02238, 0.02241, 0.02243, 0.02244, 0.02245,
                       0.02247, 0.0225,  0.02284, 0.02336, 0.02407, 0.0245 };
 
-    Period q6mh1[] = { 1 * Days,   1 * Days,   1 * Days,   1 * Weeks,
+    Period q6mh1[] = { 1 * BusinessDays, 1 * BusinessDays, 1 * BusinessDays, 1 * Weeks,
                        1 * Months, 2 * Months, 3 * Months, 4 * Months,
                        5 * Months, 6 * Months };
 
@@ -1679,13 +1679,13 @@ BOOST_AUTO_TEST_CASE(testVanillaEngines) {
                 MakeVanillaSwap(outputs1.tenors_[i], iborIndex1)
                     .withFixedRate(outputs1.smileStrikes_[i][j])
                     .withEffectiveDate(
-                         TARGET().advance(outputs1.expiries_[i], 2, Days))
+                         TARGET().advance(outputs1.expiries_[i], 2, BusinessDays))
                     .receiveFixed(false);
             ext::shared_ptr<VanillaSwap> underlyingPut =
                 MakeVanillaSwap(outputs1.tenors_[i], iborIndex1)
                     .withFixedRate(outputs1.smileStrikes_[i][j])
                     .withEffectiveDate(
-                         TARGET().advance(outputs1.expiries_[i], 2, Days))
+                         TARGET().advance(outputs1.expiries_[i], 2, BusinessDays))
                     .receiveFixed(true);
             ext::shared_ptr<Exercise> exercise(
                 new EuropeanExercise(outputs1.expiries_[i]));
@@ -1796,13 +1796,13 @@ BOOST_AUTO_TEST_CASE(testVanillaEngines) {
                 MakeVanillaSwap(outputs3.tenors_[i], iborIndex3)
                     .withFixedRate(outputs3.smileStrikes_[i][j])
                     .withEffectiveDate(
-                         TARGET().advance(outputs3.expiries_[i], 2, Days))
+                         TARGET().advance(outputs3.expiries_[i], 2, BusinessDays))
                     .receiveFixed(false);
             ext::shared_ptr<VanillaSwap> underlyingPut =
                 MakeVanillaSwap(outputs3.tenors_[i], iborIndex3)
                     .withFixedRate(outputs3.smileStrikes_[i][j])
                     .withEffectiveDate(
-                         TARGET().advance(outputs3.expiries_[i], 2, Days))
+                         TARGET().advance(outputs3.expiries_[i], 2, BusinessDays))
                     .receiveFixed(true);
             ext::shared_ptr<Exercise> exercise(
                 new EuropeanExercise(outputs3.expiries_[i]));
@@ -2181,7 +2181,7 @@ BOOST_AUTO_TEST_CASE(testBermudanSwaption) {
     ext::shared_ptr<VanillaSwap> underlyingCall =
         MakeVanillaSwap(10 * Years, iborIndex1)
             .withFixedRate(0.03)
-            .withEffectiveDate(TARGET().advance(referenceDate, 2, Days))
+            .withEffectiveDate(TARGET().advance(referenceDate, 2, BusinessDays))
         //.withNominal(100000000.0)
             .receiveFixed(false);
 

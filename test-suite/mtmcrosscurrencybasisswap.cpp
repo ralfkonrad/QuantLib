@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(testFairFxQuoteSpreadRepricesToZero) {
     auto eurIndex = ext::make_shared<Euribor>(3 * Months, eurCurve);
 
     TARGET cal;
-    Date start = cal.advance(today, 2 * Days);
+    Date start = cal.advance(today, 2 * BusinessDays);
     Date end = start + 5 * Years;
     Schedule sch(start, end, 3 * Months, cal, ModifiedFollowing, ModifiedFollowing,
                  DateGeneration::Backward, false);
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(testRepricesToParOffHelperBootstrappedCurve) {
 
     Date today = cal.adjust(Date(6, September, 2013));
     Settings::instance().evaluationDate() = today;
-    Date settlementDt = cal.advance(today, fixingDays, Days);
+    Date settlementDt = cal.advance(today, fixingDays, BusinessDays);
 
     // EUR is the FX base currency, USD the quote currency; the index forecast
     // curves double as the collateral (discount) curve of their currency.
@@ -245,7 +245,7 @@ BOOST_AUTO_TEST_CASE(testRepricesToParOffHelperBootstrappedCurve) {
                             foundFxResetCoupon = true;
                             Date expectedFixing = cal.advance(
                                 coupon->fxResetValueDate(),
-                                -static_cast<Integer>(fxResetFixingDays), Days);
+                                -static_cast<Integer>(fxResetFixingDays), BusinessDays);
                             BOOST_CHECK_EQUAL(coupon->fxResetDate(), expectedFixing);
                             break;
                         }
@@ -387,7 +387,7 @@ BOOST_AUTO_TEST_CASE(testResetFixingStateUsesEvaluationDate) {
     Settings::instance().evaluationDate() = today;
 
     TARGET calendar;
-    Date spotDate = calendar.advance(today, 2 * Days);
+    Date spotDate = calendar.advance(today, 2 * BusinessDays);
     Handle<YieldTermStructure> eurCurve = flatCurve(spotDate, 0.01);
     Handle<YieldTermStructure> usdCurve = flatCurve(spotDate, 0.05);
     Real spotFx = 1.10;
@@ -422,7 +422,7 @@ BOOST_AUTO_TEST_CASE(testFxResetCouponUpdates) {
     forecastCurve.linkTo(*flatCurve(today, 0.01));
     auto index = ext::make_shared<Euribor>(3 * Months, forecastCurve);
     TARGET calendar;
-    Date start = calendar.advance(today, 2 * Days);
+    Date start = calendar.advance(today, 2 * BusinessDays);
     Schedule schedule(start, start + 3 * Months, 3 * Months, calendar, Following,
                       Following, DateGeneration::Forward, false);
     Leg leg = IborLeg(schedule, index).withNotionals(1.0);
@@ -530,7 +530,7 @@ BOOST_AUTO_TEST_CASE(testResettableLegCashFlowsMatchLegResults) {
     auto eurIndex = ext::make_shared<Euribor>(3 * Months, eurCurve);
 
     TARGET cal;
-    Date start = cal.advance(today, 2 * Days);
+    Date start = cal.advance(today, 2 * BusinessDays);
     Date end = start + 5 * Years;
     Schedule sch(start, end, 3 * Months, cal, ModifiedFollowing, ModifiedFollowing,
                  DateGeneration::Backward, false);
@@ -627,7 +627,7 @@ BOOST_AUTO_TEST_CASE(testFxSettlementAndNpvDateConsistency) {
     auto eurIndex = ext::make_shared<Euribor>(3 * Months, eurCurve);
 
     TARGET cal;
-    Date start = cal.advance(today, 2 * Days);
+    Date start = cal.advance(today, 2 * BusinessDays);
     Date end = start + 2 * Years;
     Schedule sch(start, end, 3 * Months, cal, ModifiedFollowing, ModifiedFollowing,
                  DateGeneration::Forward, false);

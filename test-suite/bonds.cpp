@@ -1055,7 +1055,8 @@ BOOST_AUTO_TEST_CASE(testCachedFloating) {
                  DateGeneration::Backward, false);
     FloatingRateBond bond4(settlementDays, vars.faceAmount, sch2, index,
                            ActualActual(ActualActual::ISMA), ModifiedFollowing, fixingDays,
-                           std::vector<Real>(), spreads, std::vector<Rate>(), std::vector<Rate>(), false, 100.0, Date(29, October, 2004), Period(6*Days));
+                           std::vector<Real>(), spreads, std::vector<Rate>(), std::vector<Rate>(),
+                           false, 100.0, Date(29, October, 2004), Period(6 * BusinessDays));
 
     index->addFixing(Date(25, May, 2004), 0.0402);
     bond4.setPricingEngine(bondEngine2);
@@ -1316,7 +1317,7 @@ BOOST_AUTO_TEST_CASE(testExCouponGilt) {
     Rate coupon = 0.08;
 
     Period tenor = 6*Months;
-    Period exCouponPeriod = 6*Days;
+    Period exCouponPeriod = 6 * BusinessDays;
 
     Compounding comp = Compounded;
     Frequency freq   = Semiannual;
@@ -1444,7 +1445,7 @@ BOOST_AUTO_TEST_CASE(testExCouponAustralianBond) {
     Rate coupon = 0.06;
 
     Period tenor = 6*Months;
-    Period exCouponPeriod = 7*Days;
+    Period exCouponPeriod = 7 * CalendarDays;
 
     Compounding comp = Compounded;
     Frequency freq   = Semiannual;
@@ -1515,7 +1516,7 @@ BOOST_AUTO_TEST_CASE(testBondFromScheduleWithDateVector)
     Date issueDate(29, June, 2012);
     Date today(7, September, 2015);
     Date evaluationDate = calendar.adjust(today);
-    Date settlementDate = calendar.advance(evaluationDate, settlementDays * Days);
+    Date settlementDate = calendar.advance(evaluationDate, settlementDays * BusinessDays);
     Settings::instance().evaluationDate() = evaluationDate;
 
     // For the schedule to generate correctly for Feb-28's, make maturity date on Feb 29
@@ -1529,7 +1530,7 @@ BOOST_AUTO_TEST_CASE(testBondFromScheduleWithDateVector)
     
     
     Period tenor = 6 * Months;
-    Period exCouponPeriod = 10 * Days;
+    Period exCouponPeriod = 10 * BusinessDays;
 
     // Generate coupon dates for 31 Aug and end of Feb each year
     // For leap years, this will generate 29 Feb, but the bond

@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(testPerpetualFuturesValues) {
             case Weeks:
                 dt = (Real)value.fundingFreq.length() * 7. / 365.;
                 break;
-            case Days:
+            case CalendarDays:
                 dt = (Real)value.fundingFreq.length() / 365.;
                 break;
             case Hours:

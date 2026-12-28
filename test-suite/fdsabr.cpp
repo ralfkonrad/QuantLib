@@ -463,7 +463,7 @@ BOOST_AUTO_TEST_CASE(testBenchOpSabrCase) {
 
     for (Size i=0; i < std::size(f0s); ++i) {
 
-        const Date maturity = today + Period(maturityInYears[i]*365, Days);
+        const Date maturity = today + Period(maturityInYears[i] * 365, CalendarDays);
         const Time T = dc.yearFraction(today, maturity);
 
         const Real f0    = f0s[i];

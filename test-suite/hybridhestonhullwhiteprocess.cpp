@@ -960,7 +960,7 @@ ext::shared_ptr<HestonProcess> makeHestonProcess(const HestonModelData& params) 
 ext::shared_ptr<VanillaOption> makeVanillaOption(const VanillaOptionData& params) {
 
     Date maturity = Date(Settings::instance().evaluationDate())
-        + Period(Size(params.maturity*365), Days);
+        + Period(Size(params.maturity*365), CalendarDays);
     ext::shared_ptr<Exercise> exercise(new EuropeanExercise(maturity));
     ext::shared_ptr<StrikedTypePayoff> payoff(
                     new PlainVanillaPayoff(params.optionType, params.strike));

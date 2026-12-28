@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_SUITE(BasisModelsTests)
 
 // auxiliary data
 Period termsData[] = {
-    Period(0, Days),   Period(1, Years), Period(2, Years),  Period(3, Years),
+    Period(0, CalendarDays), Period(1, Years), Period(2, Years),  Period(3, Years),
     Period(5, Years),  Period(7, Years), Period(10, Years), Period(15, Years),
     Period(20, Years), Period(61, Years) // avoid extrapolation issues with 30y caplets
 };
@@ -168,7 +168,7 @@ void testSwaptioncfs(bool contTenorSpread) {
     Date today = Settings::instance().evaluationDate();
     Date swapStart = TARGET().advance(today, Period(5, Years), Following);
     Date swapEnd = TARGET().advance(swapStart, Period(10, Years), Following);
-    Date exerciseDate = TARGET().advance(swapStart, Period(-2, Days), Preceding);
+    Date exerciseDate = TARGET().advance(swapStart, Period(-2, BusinessDays), Preceding);
     Schedule fixedSchedule(swapStart, swapEnd, Period(1, Years), TARGET(), ModifiedFollowing,
                            ModifiedFollowing, DateGeneration::Backward, false);
     Schedule floatSchedule(swapStart, swapEnd, Period(6, Months), TARGET(), ModifiedFollowing,

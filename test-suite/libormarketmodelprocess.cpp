@@ -56,7 +56,7 @@ ext::shared_ptr<IborIndex> makeIndex() {
     Settings::instance().evaluationDate() = todaysDate;
 
     dates[0] = index->fixingCalendar().advance(todaysDate,
-                                               index->fixingDays(), Days);
+                                               index->fixingDays(), BusinessDays);
 
     termStructure.linkTo(ext::shared_ptr<YieldTermStructure>(
                                     new ZeroCurve(dates, rates, dayCounter)));
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(testInitialisation) {
         Date todaysDate = calendar.adjust(Date::todaysDate()+daysOffset);
         Settings::instance().evaluationDate() = todaysDate;
         Date settlementDate =
-            calendar.advance(todaysDate, index->fixingDays(), Days);
+            calendar.advance(todaysDate, index->fixingDays(), BusinessDays);
 
         termStructure.linkTo(flatRate(settlementDate, 0.04, dayCounter));
 

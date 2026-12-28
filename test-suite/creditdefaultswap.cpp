@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE(testCachedValue) {
             << "    expected fair rate:   " << fairRate);
 
     cds.setPricingEngine(ext::shared_ptr<PricingEngine>(
-                          new IntegralCdsEngine(1*Days,probabilityCurve,
+                          new IntegralCdsEngine(1*CalendarDays,probabilityCurve,
                                                 recoveryRate,discountCurve)));
 
     calculatedNpv = cds.NPV();
@@ -857,7 +857,7 @@ BOOST_AUTO_TEST_CASE(testIsdaCalculatorReconcileSingleQuote) {
 
     QL_CHECK_CLOSE(calculated_accrual, expected_accrual, tolerance);
 
-    BOOST_CHECK_EQUAL(settlement_date, WeekendsOnly().advance(tradeDate,3, TimeUnit::Days));
+    BOOST_CHECK_EQUAL(settlement_date, WeekendsOnly().advance(tradeDate,3, TimeUnit::BusinessDays));
 
 }
 
@@ -1002,7 +1002,7 @@ BOOST_AUTO_TEST_CASE(testForwardStartingProtection) {
         std::vector<std::pair<std::string, ext::shared_ptr<PricingEngine> > > engines = {
             {"mid-point",
              ext::make_shared<MidPointCdsEngine>(probability, recoveryRate, discountCurve)},
-            {"integral", ext::make_shared<IntegralCdsEngine>(1 * Days, probability,
+            {"integral", ext::make_shared<IntegralCdsEngine>(1 * CalendarDays, probability,
                                                              recoveryRate, discountCurve)}};
 
         for (const auto& engine : engines) {

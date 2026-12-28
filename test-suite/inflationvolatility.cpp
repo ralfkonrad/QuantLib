@@ -134,7 +134,7 @@ void setup() {
         r.push_back(ratesEUR[i]);
         Size ys = (Size)floor(timesEUR[i]);
         Size ds = (Size)((timesEUR[i]-(Real)ys)*365);
-        Date dd = eval + Period(ys,Years) + Period(ds,Days);
+        Date dd = eval + Period(ys, Years) + Period(ds, CalendarDays);
         d.push_back( dd );
     }
 
@@ -149,7 +149,7 @@ void setup() {
         r.push_back(ratesGBP[i]);
         Size ys = (Size)floor(timesGBP[i]);
         Size ds = (Size)((timesGBP[i]-(Real)ys)*365);
-        Date dd = eval + Period(ys,Years) + Period(ds,Days);
+        Date dd = eval + Period(ys, Years) + Period(ds, CalendarDays);
         d.push_back( dd );
     }
 

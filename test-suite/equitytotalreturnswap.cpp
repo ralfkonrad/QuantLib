@@ -392,7 +392,8 @@ BOOST_AUTO_TEST_CASE(testPeriodicValuation) {
                     // analytically rather than reusing EquityCashFlow::amount().
                     const Time dt = vars.dayCount.yearFraction(dates[i - 1], dates[i]);
                     // The lag changes discounting time, but not the return measurement period.
-                    const Date payment = vars.calendar.advance(dates[i], 2, Days, Following);
+                    const Date payment =
+                        vars.calendar.advance(dates[i], 2, BusinessDays, Following);
                     BOOST_CHECK_EQUAL(swap->equityLeg()[i - 1]->date(), payment);
                     expectedEquityNPV += 100000.0 * (std::exp((0.0375 - 0.005) * dt) - 1.0)
                         * vars.interestHandle->discount(payment);

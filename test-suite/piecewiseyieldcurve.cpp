@@ -227,7 +227,7 @@ struct CommonVars {
         settlementDays = 2;
         today = calendar.adjust(evaluationDate != Date() ? evaluationDate : Date::todaysDate());
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         fixedLegConvention = Unadjusted;
         fixedLegFrequency = Annual;
         fixedLegDayCounter = Thirty360(Thirty360::BondBasis);
@@ -634,7 +634,7 @@ void testBMACurveConsistency(CommonVars& vars,
     vars.today = vars.calendar.adjust(Date::todaysDate());
     Settings::instance().evaluationDate() = vars.today;
     vars.settlement =
-        vars.calendar.advance(vars.today,vars.settlementDays,Days);
+        vars.calendar.advance(vars.today,vars.settlementDays,BusinessDays);
 
 
     Handle<YieldTermStructure> riskFreeCurve(
@@ -922,7 +922,7 @@ BOOST_AUTO_TEST_CASE(testObservability) {
     vars.termStructure->maxDate();
     f.lower();
     Settings::instance().evaluationDate() =
-        vars.calendar.advance(vars.today,15,Days);
+        vars.calendar.advance(vars.today,15,BusinessDays);
     if (!f.isUp())
         BOOST_FAIL("Observer was not notified of date change");
 
@@ -1033,7 +1033,7 @@ BOOST_AUTO_TEST_CASE(testJpyLibor) {
 
     vars.calendar = Japan();
     vars.settlement =
-        vars.calendar.advance(vars.today,vars.settlementDays,Days);
+        vars.calendar.advance(vars.today,vars.settlementDays,BusinessDays);
 
     // market elements
     vars.rates = std::vector<ext::shared_ptr<SimpleQuote> >(vars.swaps);
@@ -1352,7 +1352,7 @@ struct additionalDates {
     std::vector<Date> operator()() {
         Date today = Settings::instance().evaluationDate();
         Calendar cal = TARGET();
-        Date settl = cal.advance(today, 2 * Days);
+        Date settl = cal.advance(today, 2 * BusinessDays);
         std::vector<Date> dates;
         dates.reserve(5);
         for (Size i = 0; i < 5; ++i)
@@ -1741,7 +1741,8 @@ BOOST_AUTO_TEST_CASE(testMultiCurveTwoPiecewiseYieldCurves) {
     for (Size i = 2; i <= 10; ++i) {
         helpers6m.push_back(ext::make_shared<SwapRateHelper>(
             q, i * Years, euribor6m->fixingCalendar(), Annual, Following,
-            Thirty360(Thirty360::BondBasis), euribor6m, Handle<Quote>(), 0 * Days, discountCurve));
+            Thirty360(Thirty360::BondBasis), euribor6m, Handle<Quote>(), 0 * CalendarDays,
+            discountCurve));
     }
 
     using CurveType = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>;
@@ -1762,14 +1763,15 @@ BOOST_AUTO_TEST_CASE(testMultiCurveTwoPiecewiseYieldCurves) {
 
     for (Size i = 1; i <= 9; ++i) {
         Date start = euribor3m->fixingCalendar().advance(
-            euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), Days), i,
-            Months, euribor3m->businessDayConvention(), euribor3m->endOfMonth());
+            euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), BusinessDays),
+            i, Months, euribor3m->businessDayConvention(), euribor3m->endOfMonth());
         ForwardRateAgreement fra(euribor3m, start, Position::Long, q->value(), 1.0, curve3m);
         QL_CHECK_CLOSE(fra.forwardRate().rate(), q->value(), tolerance);
     }
 
     for (Size i = 2; i <= 10; ++i) {
-        Date start = euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), Days);
+        Date start =
+            euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), BusinessDays);
         Date maturity = euribor3m->fixingCalendar().advance(start, i * Years,
                                                             euribor3m->businessDayConvention());
         Schedule baseSchedule = MakeSchedule()
@@ -1796,7 +1798,8 @@ BOOST_AUTO_TEST_CASE(testMultiCurveTwoPiecewiseYieldCurves) {
     }
 
     for (Size i = 1; i <= 3; ++i) {
-        Date start = euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), Days);
+        Date start =
+            euribor3m->fixingCalendar().advance(vars.today, euribor3m->fixingDays(), BusinessDays);
         Date maturity = euribor3m->fixingCalendar().advance(start, (i * 6) * Months,
                                                             euribor3m->businessDayConvention());
         Schedule baseSchedule = MakeSchedule()
@@ -1857,7 +1860,8 @@ BOOST_AUTO_TEST_CASE(testMultiCurvePiecewiseYieldCurveAndSpreadedCurve) {
     for (Size i = 1; i <= 10; ++i) {
         helpers3m.push_back(ext::make_shared<SwapRateHelper>(
             q, i * Years, euribor3m->fixingCalendar(), Annual, Following,
-            Thirty360(Thirty360::BondBasis), euribor3m, Handle<Quote>(), 0 * Days, intcurveois));
+            Thirty360(Thirty360::BondBasis), euribor3m, Handle<Quote>(), 0 * CalendarDays,
+            intcurveois));
     }
 
     using CurveType = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>;
@@ -2167,7 +2171,7 @@ BOOST_AUTO_TEST_CASE(testIterativeBootstrapRetries) {
     // Create the FX swap rate helpers for the ARS in USD curve.
     vector<ext::shared_ptr<RateHelper>> instruments, datedInstruments;
     Calendar calendar = UnitedStates(UnitedStates::GovernmentBond);
-    Date startDate = calendar.advance(calendar.adjust(asof), 2*Days);
+    Date startDate = calendar.advance(calendar.adjust(asof), 2 * BusinessDays);
     for (auto & arsFwdPoint : arsFwdPoints) {
         Handle<Quote> arsFwd(ext::make_shared<SimpleQuote>(arsFwdPoint.second));
         instruments.push_back(ext::make_shared<FxSwapRateHelper>(arsFwd, arsSpot, arsFwdPoint.first, 2,
@@ -2589,7 +2593,7 @@ BOOST_AUTO_TEST_CASE(testSwapRateHelperWithCouponPricer) {
     for (auto& d : swapData) {
         helpers.push_back(ext::make_shared<SwapRateHelper>(
             d.rate, Period(d.n, d.units), TARGET(), Annual, ModifiedFollowing,
-            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * Days,
+            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * CalendarDays,
             Handle<YieldTermStructure>(), Null<Natural>(), Pillar::LastRelevantDate, Date(), false,
             std::nullopt, std::nullopt, pricer));
     }
@@ -2618,7 +2622,7 @@ BOOST_AUTO_TEST_CASE(testSwapRateHelperWithCouponPricer) {
         ext::shared_ptr<VanillaSwap> swap =
             MakeVanillaSwap(Period(d.n, d.units), index)
                 .withFixedRate(d.rate)
-                .withForwardStart(0 * Days)
+                .withForwardStart(0 * CalendarDays)
                 .withDiscountingTermStructure(curveHandle)
                 .withFixedLegDayCount(Thirty360(Thirty360::BondBasis))
                 .withFixedLegTenor(Period(Annual))
@@ -2661,7 +2665,7 @@ BOOST_AUTO_TEST_CASE(testHelperDatesFromNonBusinessEvaluationDate) {
     Calendar calendar = euribor6m->fixingCalendar();
     // fixing days are counted from the actual evaluation date,
     // not from the next business day
-    Date expectedSpot = calendar.advance(today, euribor6m->fixingDays() * Days);
+    Date expectedSpot = calendar.advance(today, euribor6m->fixingDays() * BusinessDays);
 
     auto depo = ext::make_shared<DepositRateHelper>(
         0.03, 6 * Months, euribor6m->fixingDays(), calendar,
@@ -2690,7 +2694,7 @@ BOOST_AUTO_TEST_CASE(testHelperDatesFromNonBusinessEvaluationDate) {
         Handle<Quote>(ext::make_shared<SimpleQuote>(0.75)),
         5 * Years, 3, bmaCalendar, Period(Quarterly), Following, Actual360(),
         ext::make_shared<BMAIndex>(), ext::make_shared<USDLibor>(3 * Months));
-    Date expectedBmaStart = bmaCalendar.advance(today, 3 * Days, Following);
+    Date expectedBmaStart = bmaCalendar.advance(today, 3 * BusinessDays, Following);
     if (bmaHelper->earliestDate() != expectedBmaStart)
         BOOST_ERROR("BMA helper earliest date not calculated from the "
                     "actual evaluation date:\n"
@@ -3139,7 +3143,7 @@ BOOST_AUTO_TEST_CASE(testCrossCurveJacobian) {
         swapHelpers.push_back(ext::make_shared<SwapRateHelper>(
             Handle<Quote>(q), years * Years, TARGET(), Annual, Unadjusted,
             Thirty360(Thirty360::BondBasis), euribor6m, Handle<Quote>(),
-            0 * Days, Handle<YieldTermStructure>(oisCurve)));
+            0 * CalendarDays, Handle<YieldTermStructure>(oisCurve)));
     }
     auto projCurve = ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(
         0, TARGET(), swapHelpers, Actual360());
@@ -3352,7 +3356,7 @@ BOOST_AUTO_TEST_CASE(testCurveSensitivityPropagation) {
         swapHelpers.push_back(ext::make_shared<SwapRateHelper>(
             Handle<Quote>(q), years * Years, TARGET(), Annual, Unadjusted,
             Thirty360(Thirty360::BondBasis), euribor6m, Handle<Quote>(),
-            0 * Days, Handle<YieldTermStructure>(oisCurve)));
+            0 * CalendarDays, Handle<YieldTermStructure>(oisCurve)));
     }
     auto projCurve = ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(
         0, TARGET(), swapHelpers, Actual360());
@@ -3453,7 +3457,7 @@ BOOST_AUTO_TEST_CASE(testCrossCurveJacobianWithLogLinearExtrapolation) {
         ext::make_shared<SwapRateHelper>(
             Handle<Quote>(projectionQuote), 10 * Years, TARGET(), Annual,
             Unadjusted, Thirty360(Thirty360::BondBasis), euribor6m,
-            Handle<Quote>(), 0 * Days,
+            Handle<Quote>(), 0 * CalendarDays,
             Handle<YieldTermStructure>(discountCurve))};
     auto projectionCurve =
         ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(
@@ -3716,7 +3720,7 @@ struct CoDependentPair {
         helpers6m.push_back(ext::make_shared<SwapRateHelper>(
             Handle<Quote>(q), y * Years, euribor6m->fixingCalendar(), Annual,
             Following, Thirty360(Thirty360::BondBasis), euribor6m,
-            Handle<Quote>(), 0 * Days, discountCurve));
+            Handle<Quote>(), 0 * CalendarDays, discountCurve));
     }
 
     (void)sizeof(CoDependentCurveType);
@@ -3918,7 +3922,7 @@ BOOST_AUTO_TEST_CASE(testMultiCurveJacobianThroughDependentCurve) {
         quotes.push_back(quote);
         helpers.push_back(ext::make_shared<SwapRateHelper>(
             Handle<Quote>(quote), y * Years, TARGET(), Annual, Following,
-            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * Days,
+            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * CalendarDays,
             discount));
     }
 
@@ -4003,7 +4007,7 @@ BOOST_AUTO_TEST_CASE(testMultiCurveJacobianThroughDependentCurveWithOtherContrib
         projectionQuotes.push_back(quote);
         projectionHelpers.push_back(ext::make_shared<SwapRateHelper>(
             Handle<Quote>(quote), y * Years, TARGET(), Annual, Following,
-            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * Days,
+            Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * CalendarDays,
             discount));
     }
 
@@ -4312,7 +4316,7 @@ BOOST_AUTO_TEST_CASE(testSwapRateHelperDateGenerationRule) {
     // the rule is also passed on by the tenor-based constructor
     auto tenorHelper = ext::make_shared<SwapRateHelper>(
         0.02, 5 * Years, calendar, Annual, ModifiedFollowing,
-        Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * Days,
+        Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * CalendarDays,
         Handle<YieldTermStructure>(), Null<Natural>(),
         Pillar::LastRelevantDate, Date(), false, std::nullopt, std::nullopt,
         ext::shared_ptr<FloatingRateCouponPricer>(),
@@ -4346,7 +4350,7 @@ BOOST_AUTO_TEST_CASE(testSwapRateHelperFloatingLegTenor) {
     // ...but a different one can be passed
     auto helper = ext::make_shared<SwapRateHelper>(
         0.02, 10 * Years, calendar, Annual, ModifiedFollowing,
-        Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * Days,
+        Thirty360(Thirty360::BondBasis), index, Handle<Quote>(), 0 * CalendarDays,
         Handle<YieldTermStructure>(), Null<Natural>(),
         Pillar::LastRelevantDate, Date(), false, std::nullopt, std::nullopt,
         ext::shared_ptr<FloatingRateCouponPricer>(),
@@ -4356,7 +4360,7 @@ BOOST_AUTO_TEST_CASE(testSwapRateHelperFloatingLegTenor) {
     BOOST_CHECK_EQUAL(helper->swap()->fixedSchedule().tenor(), 1 * Years);
 
     // the same holds for the constructor taking explicit dates
-    Date startDate = calendar.advance(today, 2, Days);
+    Date startDate = calendar.advance(today, 2, BusinessDays);
     Date endDate = startDate + 10 * Years;
     auto datesHelper = ext::make_shared<SwapRateHelper>(
         0.02, startDate, endDate, calendar, Annual, ModifiedFollowing,

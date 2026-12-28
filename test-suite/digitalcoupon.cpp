@@ -60,7 +60,7 @@ struct CommonVars {
         calendar = index->fixingCalendar();
         today = calendar.adjust(Settings::instance().evaluationDate());
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today,fixingDays,Days);
+        settlement = calendar.advance(today, fixingDays, BusinessDays);
         termStructure.linkTo(flatRate(settlement,0.05,Actual365Fixed()));
         optionTolerance = 1.e-04;
         blackTolerance = 1e-10;

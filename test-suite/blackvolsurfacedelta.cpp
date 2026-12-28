@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceDeltaNonConstantVol) {
     QL_CHECK_CLOSE(smile1M->volatility(atmStrike), 0.13010360399, 1e-8);
 
     // ask for volatility at 15D (using time interpolation) should be the same as the 1M
-    auto smile15D = surface.blackVolSmile(refDate + Period(15, Days));
+    auto smile15D = surface.blackVolSmile(refDate + Period(15, CalendarDays));
     QL_CHECK_CLOSE(smile15D->volatility(atmStrike), 0.13007226607, 1e-8);
 
     // ask for volatility at 3M (using time interpolation)

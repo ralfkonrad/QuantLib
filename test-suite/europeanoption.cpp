@@ -1349,7 +1349,7 @@ BOOST_AUTO_TEST_CASE(testFarOutOfTheMoneyBinomialEngines) {
         Handle<BlackVolTermStructure>(flatVol(today, vol, dc)));
 
     auto payoff = ext::make_shared<PlainVanillaPayoff>(Option::Put, 500.0);
-    auto exercise = ext::make_shared<EuropeanExercise>(today + Period(1, Days));
+    auto exercise = ext::make_shared<EuropeanExercise>(today + Period(1, CalendarDays));
     EuropeanOption option(payoff, exercise);
 
     Size steps = 801;

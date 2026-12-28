@@ -44,7 +44,8 @@ BOOST_AUTO_TEST_CASE(testConstructionWithoutACurve) {
         ext::shared_ptr<IborIndex> index = ext::make_shared<USDLibor>(Period(3, Months), curveHandle);
 
         // determine the settlement date for a FRA
-        Date settlementDate = index->fixingCalendar().advance(today, index->fixingDays() * Days);
+        Date settlementDate =
+            index->fixingCalendar().advance(today, index->fixingDays() * BusinessDays);
 
         // set up quotes with no values
         std::vector<ext::shared_ptr<SimpleQuote> > quotes = {

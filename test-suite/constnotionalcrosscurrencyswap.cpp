@@ -62,7 +62,7 @@ struct CommonVars {
         payCalendar = std::move(c);
         today = Date(11, Sep, 2018);
         Settings::instance().evaluationDate() = today;
-        startDate = payCalendar.advance(today, Period(2, Days));
+        startDate = payCalendar.advance(today, Period(2, BusinessDays));
         endDate = payCalendar.advance(today, Period(5, Years));
         rule = r;
         convention = conv;

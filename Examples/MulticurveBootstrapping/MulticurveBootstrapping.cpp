@@ -70,7 +70,7 @@ int main(int, char* []) {
         todaysDate = Settings::instance().evaluationDate();
 
         Integer fixingDays = 2;
-        Date settlementDate = calendar.advance(todaysDate, fixingDays, Days);
+        Date settlementDate = calendar.advance(todaysDate, fixingDays, BusinessDays);
         // must be a business day
         settlementDate = calendar.adjust(settlementDate);
 
@@ -115,7 +115,7 @@ int main(int, char* []) {
             auto quote = q.second;
             auto helper = ext::make_shared<DepositRateHelper>(
                 Handle<Quote>(quote),
-                1 * Days, settlementDays,
+                1 * BusinessDays, settlementDays,
                 calendar, Following,
                 false, depositDayCounter);
             eoniaInstruments.push_back(helper);
@@ -286,7 +286,7 @@ int main(int, char* []) {
                 calendar, swFixedLegFrequency,
                 swFixedLegConvention, swFixedLegDayCounter,
                 euribor6M,
-                Handle<Quote>(), 0 * Days,
+                Handle<Quote>(), 0 * CalendarDays,
                 discountingTermStructure); // the Eonia curve is used for discounting
             euribor6MInstruments.push_back(helper);
         }

@@ -121,7 +121,7 @@ struct CommonVars {
         Settings::instance().evaluationDate() = evaluationDate;
         settlementDays = 0;
         fixingDays = 0;
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         dc = Thirty360(Thirty360::BondBasis);
 
         // yoy index
@@ -484,7 +484,7 @@ BOOST_AUTO_TEST_CASE(testTimeValueNearVolatilityBaseDate) {
         // Flat observations use August 1; interpolated observations use August 15.
         Date observationDate = interpolated ? fixingDate : Date(1, August, 2026);
         Time time = dc.yearFraction(volatility->baseDate(), observationDate);
-        Real variance = volatility->totalVariance(fixingDate, strike, Period(0, Days));
+        Real variance = volatility->totalVariance(fixingDate, strike, Period(0, CalendarDays));
         BOOST_REQUIRE(variance > 0.0);
         QL_CHECK_SMALL(variance - vol * vol * time, 1.0e-14);
         Real stdDev = std::sqrt(variance);

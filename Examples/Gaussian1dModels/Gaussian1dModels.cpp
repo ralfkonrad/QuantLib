@@ -169,7 +169,7 @@ int main(int, char *[]) {
                      "\nwith yearly exercises at a strike of " << strike
                   << std::endl;
 
-        Date effectiveDate = TARGET().advance(refDate, 2 * Days);
+        Date effectiveDate = TARGET().advance(refDate, 2 * BusinessDays);
         Date maturityDate = TARGET().advance(effectiveDate, 10 * Years);
 
         Schedule fixedSchedule(effectiveDate, maturityDate, 1 * Years, TARGET(),
@@ -187,7 +187,7 @@ int main(int, char *[]) {
         std::vector<Date> exerciseDates;
         for (Size i = 1; i < 10; ++i)
             exerciseDates.push_back(
-                TARGET().advance(fixedSchedule[i], -2 * Days));
+                TARGET().advance(fixedSchedule[i], -2 * BusinessDays));
 
         auto exercise = ext::make_shared<BermudanExercise>(exerciseDates, false);
         auto swaption = ext::make_shared<NonstandardSwaption>(underlying, exercise);

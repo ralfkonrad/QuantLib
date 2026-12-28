@@ -129,7 +129,7 @@ struct CommonVars {
         Settings::instance().evaluationDate() = evaluationDate;
         settlementDays = 0;
         fixingDays = 0;
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
         startDate = settlement;
         dcZCIIS = ActualActual(ActualActual::ISDA);
         dcNominal = ActualActual(ActualActual::ISDA);

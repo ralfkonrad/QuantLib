@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(testSviSmileSection) {
     QL_CHECK_CLOSE(time_section->variance(strike), a + b * sigma, 1E-10);
 
     // Test date based constructor
-    Date date = today + Period(11, Days);
+    Date date = today + Period(11, CalendarDays);
     ext::shared_ptr<SviSmileSection> date_section;
 
     BOOST_CHECK_NO_THROW(date_section =

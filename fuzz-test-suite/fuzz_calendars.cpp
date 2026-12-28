@@ -172,7 +172,7 @@ BusinessDayConvention pickConvention(int c) {
 
 TimeUnit pickUnit(int u) {
     switch (u % 4) {
-    case 0: return Days;
+    case 0: return BusinessDays;
     case 1: return Weeks;
     case 2: return Months;
     default: return Years;

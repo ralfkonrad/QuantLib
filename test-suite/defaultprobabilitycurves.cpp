@@ -288,7 +288,7 @@ void testBootstrapFromUpfront() {
             Date endDate = cdsMaturity(today, n[i] * Years, rule);
             Date upfrontDate = calendar.advance(today,
                                                 upfrontSettlementDays,
-                                                Days,
+                                                BusinessDays,
                                                 convention);
 
             Schedule schedule(startDate, endDate, Period(frequency), calendar,

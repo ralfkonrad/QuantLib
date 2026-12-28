@@ -146,7 +146,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExpiry) {
     CommonVars vars;
 
     // Create a forward that has already expired
-    Date pastDate = vars.today - 1 * Days;
+    Date pastDate = vars.today - 1 * CalendarDays;
 
     FxForward expiredFwd(1000000.0, vars.usd, 1350000.0, vars.sgd, pastDate, true);
 
@@ -447,7 +447,7 @@ BOOST_AUTO_TEST_CASE(testSettlementDaysWithCalendar) {
     FxForward fwd(usdNominal, vars.usd, sgdNominal, vars.sgd, 
                   vars.maturityDate, true, 2, cal);
 
-    Date expectedSettlementDate = cal.advance(friday, 2, Days);
+    Date expectedSettlementDate = cal.advance(friday, 2, BusinessDays);
     BOOST_CHECK_EQUAL(fwd.settlementDate(), expectedSettlementDate);
 
     // Restore evaluation date

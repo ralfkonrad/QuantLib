@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE(testSquareRootCLVMappingFunction) {
     const Real strikes[] = { 80, 100, 120 };
     const Size offsets[] = { 92, 182, 183, 184, 185, 186, 365 };
     for (unsigned long offset : offsets) {
-        const Date m = todaysDate + Period(offset, Days);
+        const Date m = todaysDate + Period(offset, CalendarDays);
         const Time t = dc.yearFraction(todaysDate, m);
 
         const Real df  = 4*theta*kappa/(sigma*sigma);
@@ -491,7 +491,7 @@ class NonZeroConstraint : public Constraint {
 //    std::set<Date> clvCalibrationDates(
 //        calibrationDates.begin(), calibrationDates.end());
 //
-//    Date tmpDate = todaysDate + Period(1, Days);
+//    Date tmpDate = todaysDate + Period(1, CalendarDays);
 //    while (tmpDate < todaysDate + Period(1, Years)) {
 //        clvCalibrationDates.insert(tmpDate);
 //        tmpDate += Period(1, Weeks);

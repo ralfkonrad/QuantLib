@@ -81,7 +81,7 @@ struct CommonVars {
         index = ext::shared_ptr<IborIndex>(new Euribor6M(termStructure));
         calendar = index->fixingCalendar();
         today = calendar.adjust(Date::todaysDate());
-        settlement = calendar.advance(today,settlementDays,Days);
+        settlement = calendar.advance(today, settlementDays, BusinessDays);
     }
 
     // utilities
@@ -492,7 +492,7 @@ BOOST_AUTO_TEST_CASE(testTreeEngineTimeSnapping) {
         static auto initialCallDate = Date(15, May, 2030);
         static auto calendar = index->fixingCalendar();
 
-        auto callDate = initialCallDate + i * Days;
+        auto callDate = initialCallDate + i * CalendarDays;
         if (calendar.isBusinessDay(callDate)) {
 
             auto bermudanSwaption = makeBermudanSwaption(callDate);

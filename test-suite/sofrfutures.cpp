@@ -219,7 +219,7 @@ BOOST_AUTO_TEST_CASE(testCompoundedRateOnValueDate) {
         Handle<YieldTermStructure> curve(
             ext::make_shared<FlatForward>(today, 0.04, dc));
         auto sofr = ext::make_shared<Sofr>(curve);
-        const Date nextBusinessDay = sofr->fixingCalendar().advance(today, 1, Days);
+        const Date nextBusinessDay = sofr->fixingCalendar().advance(today, 1, BusinessDays);
         const Date quarterlyMaturity = today == Date(20, March, 2024) ?
             Date(19, June, 2024) : today + Period(3, Months);
         const Date maturities[] = {today + 1, nextBusinessDay, quarterlyMaturity};

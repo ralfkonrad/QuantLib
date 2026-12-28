@@ -728,8 +728,8 @@ BOOST_AUTO_TEST_CASE(testInterpolatedZeroTermStructure) {
 
     std::vector<Date> dates = {
         baseDate,
-        today + 7 * Days,
-        today + 14 * Days,
+        today + 7 * CalendarDays,
+        today + 14 * CalendarDays,
         today + 1 * Months,
         today + 2 * Months,
         today + 3 * Months,
@@ -775,7 +775,7 @@ BOOST_AUTO_TEST_CASE(testLaggedZeroRateLinearInterpolation) {
     auto curve = ext::make_shared<InterpolatedZeroInflationCurve<Linear>>(
         today, dates, rates, Monthly, Actual360());
 
-    Period observationLag = Period(91, Days);
+    Period observationLag = Period(91, CalendarDays);
     Date d = today + 3 * Months;
 
     QL_DEPRECATED_DISABLE_WARNING
@@ -784,7 +784,7 @@ BOOST_AUTO_TEST_CASE(testLaggedZeroRateLinearInterpolation) {
 
     // manual within-period interpolation on the period containing the lagged date
     std::pair<Date, Date> period = inflationPeriod(d - observationLag, curve->frequency());
-    period.second = period.second + Period(1, Days);
+    period.second = period.second + Period(1, CalendarDays);
     Real dp = period.second - period.first;
     Real dt = (d - observationLag) - period.first;
     Time t1 = curve->timeFromReference(period.first);
@@ -1799,7 +1799,7 @@ BOOST_AUTO_TEST_CASE(testUsCpiLinearBootstrapAtMonthStart) {
             index->addFixing(d, v);
 
         std::vector<ext::shared_ptr<BootstrapHelper<ZeroInflationTermStructure>>> helpers;
-        Date startDate = calendar.advance(evalDate, 2*Days);
+        Date startDate = calendar.advance(evalDate, 2 * BusinessDays);
         for (auto& s : swapData) {
             Date endDate = startDate + s.tenor;
             helpers.push_back(ext::make_shared<ZeroCouponInflationSwapHelper>(
@@ -1875,7 +1875,7 @@ BOOST_AUTO_TEST_CASE(testEuHicpFlatBootstrapAtMonthStart) {
             index->addFixing(d, v);
 
         std::vector<ext::shared_ptr<BootstrapHelper<ZeroInflationTermStructure>>> helpers;
-        Date startDate = calendar.advance(evalDate, 2*Days);
+        Date startDate = calendar.advance(evalDate, 2 * BusinessDays);
         for (auto& s : swapData) {
             Date endDate = startDate + s.tenor;
             helpers.push_back(ext::make_shared<ZeroCouponInflationSwapHelper>(
@@ -2051,7 +2051,7 @@ BOOST_AUTO_TEST_CASE(testUsCpiLinearGlobalBootstrapAtMonthStart) {
             index->addFixing(d, v);
 
         std::vector<ext::shared_ptr<BootstrapHelper<ZeroInflationTermStructure>>> helpers;
-        Date startDate = calendar.advance(evalDate, 2*Days);
+        Date startDate = calendar.advance(evalDate, 2 * BusinessDays);
         for (auto& s : swapData) {
             Date endDate = startDate + s.tenor;
             helpers.push_back(ext::make_shared<ZeroCouponInflationSwapHelper>(

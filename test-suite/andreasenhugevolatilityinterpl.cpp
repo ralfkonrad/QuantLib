@@ -129,7 +129,7 @@ CalibrationData AndreasenHugeExampleData() {
         for (Size j=1; j < std::size(i); ++j) {
             if (i[j] > QL_EPSILON) {
                 const Date maturity
-                    = today + Period(Size(365*maturityTimes[j-1]), Days);
+                    = today + Period(Size(365*maturityTimes[j-1]), CalendarDays);
 
                 const Volatility impliedVol = i[j];
 
@@ -483,13 +483,13 @@ BOOST_AUTO_TEST_CASE(testTimeDependentInterestRates) {
 
     std::vector<Date> dates = {
         today,
-        today + Period(41, Days),
-        today + Period(75, Days),
-        today + Period(165, Days),
-        today + Period(256, Days),
-        today + Period(345, Days),
-        today + Period(524, Days),
-        today + Period(2190, Days)
+        today + Period(41, CalendarDays),
+        today + Period(75, CalendarDays),
+        today + Period(165, CalendarDays),
+        today + Period(256, CalendarDays),
+        today + Period(345, CalendarDays),
+        today + Period(524, CalendarDays),
+        today + Period(2190, CalendarDays)
     };
 
     const Handle<YieldTermStructure> rTS(

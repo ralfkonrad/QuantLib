@@ -73,7 +73,7 @@ struct CommonVars {
         return IborLeg(schedule, euribor)
             .withNotionals(1.0)
             .withSpreads(spread)
-            .withExCouponPeriod(2 * Days, calendar, businessConvention)
+            .withExCouponPeriod(2 * BusinessDays, calendar, businessConvention)
             .withPaymentLag(1)
             .withFixingDays(euribor->fixingDays());
     }
@@ -83,8 +83,8 @@ struct CommonVars {
                                                          RateAveraging::Type averaging = RateAveraging::Compound) {
         Calendar paymentCalendar = euribor->fixingCalendar();
         BusinessDayConvention paymentBdc = euribor->businessDayConvention();
-        Date paymentDate = paymentCalendar.advance(schedule.back(), 1 * Days, paymentBdc);
-        Date exCouponDate = paymentCalendar.advance(paymentDate, -2 * Days, paymentBdc);
+        Date paymentDate = paymentCalendar.advance(schedule.back(), 1 * BusinessDays, paymentBdc);
+        Date exCouponDate = paymentCalendar.advance(paymentDate, -2 * BusinessDays, paymentBdc);
         auto cpn = ext::make_shared<MultipleResetsCoupon>(
                 paymentDate, 1.0, schedule, euribor->fixingDays(), euribor, 1.0, 0.0,
                 rateSpread, Date(), Date(), DayCounter(), exCouponDate);
@@ -100,7 +100,7 @@ struct CommonVars {
         Schedule s = createSchedule(start, end);
         return MultipleResetsLeg(s, euribor, 6)
             .withNotionals(1.0)
-            .withExCouponPeriod(2 * Days, calendar, businessConvention)
+            .withExCouponPeriod(2 * BusinessDays, calendar, businessConvention)
             .withPaymentLag(1)
             .withFixingDays(2)
             .withRateSpreads(0.0)
@@ -192,8 +192,8 @@ BOOST_AUTO_TEST_CASE(testExCouponCashFlow) {
     auto schedule = vars.createSchedule(start, end);
 
     Calendar paymentCalendar = vars.euribor->fixingCalendar();
-    Date paymentDate = paymentCalendar.advance(end, 2 * Days);
-    Date exCouponDate = paymentCalendar.advance(end, -2 * Days);
+    Date paymentDate = paymentCalendar.advance(end, 2 * BusinessDays);
+    Date exCouponDate = paymentCalendar.advance(end, -2 * BusinessDays);
 
     auto cpn = ext::make_shared<MultipleResetsCoupon>(
                 paymentDate, 1.0, schedule, 2, vars.euribor,

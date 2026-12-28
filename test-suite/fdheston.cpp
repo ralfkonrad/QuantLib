@@ -654,7 +654,7 @@ BOOST_AUTO_TEST_CASE(testFdmHestonConvergence) {
                         rTS, qTS, s0, k, value.kappa, value.theta, value.sigma, value.rho));
 
                     Date exerciseDate =
-                        todaysDate + Period(static_cast<Integer>(value.T * 365), Days);
+                        todaysDate + Period(static_cast<Integer>(value.T * 365), CalendarDays);
                     ext::shared_ptr<Exercise> exercise(
                                           new EuropeanExercise(exerciseDate));
 
@@ -982,7 +982,7 @@ BOOST_AUTO_TEST_CASE(testAmericanCallPutParity) {
 
     for (const auto& testCaseSpec: testCaseSpecs) {
         const auto maturityDate =
-            today + Period(testCaseSpec.maturityInDays, Days);
+            today + Period(testCaseSpec.maturityInDays, CalendarDays);
         const Time maturityTime = dc.yearFraction(today,  maturityDate);
         const Size tGrid = Size(maturityTime * timeStepsPerYear);
 

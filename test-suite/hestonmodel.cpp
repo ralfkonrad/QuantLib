@@ -2114,7 +2114,7 @@ BOOST_AUTO_TEST_CASE(testAndersenPiterbargPricing) {
         ext::make_shared<AnalyticHestonEngine>(model, 192));
 
     const Date maturityDates[] = {
-        settlementDate + Period(1, Days),
+        settlementDate + Period(1, CalendarDays),
         settlementDate + Period(1, Weeks),
         settlementDate + Period(1, Years),
         settlementDate + Period(10, Years)
@@ -3136,7 +3136,7 @@ BOOST_AUTO_TEST_CASE(testSmallSigmaExpansion4ExpFitting) {
     const Integer maturities[] = { 1, 31, 182, 1850 };
 
     for (int maturitie : maturities) {
-        const Date maturityDate = todaysDate + Period(maturitie, Days);
+        const Date maturityDate = todaysDate + Period(maturitie, CalendarDays);
         const DiscountFactor df = rTS->discount(maturityDate);
         const Real fwd = spot->value() * qTS->discount(maturityDate)/df;
 
@@ -3206,7 +3206,7 @@ BOOST_AUTO_TEST_CASE(testExponentialFitting4StrikesAndMaturities) {
 
     const Real moneyness[] = { -20, -10, -5, 2.5, 1, 0, 1, 2.5, 5, 10, 20 };
     const Period maturities[] = {
-            Period(1, Days),
+            Period(1, CalendarDays),
             Period(1, Months),
             Period(1, Years),
             Period(10, Years)
@@ -3489,8 +3489,8 @@ BOOST_AUTO_TEST_CASE(testLocalVolFromHestonModel) {
     const Handle<YieldTermStructure> rTS(
         ext::make_shared<ZeroCurve>(
             std::vector<Date>{
-                todaysDate, todaysDate + Period(90, Days),
-                todaysDate + Period(180, Days), todaysDate + Period(1, Years)
+                todaysDate, todaysDate + Period(90, CalendarDays),
+                todaysDate + Period(180, CalendarDays), todaysDate + Period(1, Years)
             },
             std::vector<Rate>{0.075, 0.05, 0.075, 0.1},
             dc
@@ -3500,7 +3500,7 @@ BOOST_AUTO_TEST_CASE(testLocalVolFromHestonModel) {
     const Handle<YieldTermStructure> qTS(
         ext::make_shared<ZeroCurve>(
             std::vector<Date>{
-                todaysDate, todaysDate + Period(90, Days), todaysDate + Period(1, Years)
+                todaysDate, todaysDate + Period(90, CalendarDays), todaysDate + Period(1, Years)
             },
             std::vector<Rate>{0.06, 0.04, 0.12},
             dc

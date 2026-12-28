@@ -257,7 +257,8 @@ BOOST_AUTO_TEST_CASE(testCPILegWithoutBaseCPI) {
                              .withPaymentAdjustment(fixedPaymentConvention)
                              .withPaymentCalendar(fixedPaymentCalendar);
 
-    Date settlementDate = fixedPaymentCalendar.advance(common.evaluationDate, settlementDays * Days,
+    Date settlementDate = fixedPaymentCalendar.advance(common.evaluationDate,
+                                                       settlementDays * BusinessDays,
                                                        fixedPaymentConvention);
 
     Real npvWithBaseDate =

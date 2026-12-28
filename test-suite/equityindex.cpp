@@ -357,7 +357,8 @@ BOOST_AUTO_TEST_CASE(testExcessReturnFixingForecast) {
     const Real expectedForecast = vars.spotHandle->value();
 
     std::vector<Date> forecastedDates = {
-        vars.calendar.advance(vars.today, 1 * Days), vars.calendar.advance(vars.today, 6 * Months),
+        vars.calendar.advance(vars.today, 1 * BusinessDays),
+        vars.calendar.advance(vars.today, 6 * Months),
         vars.calendar.advance(vars.today, 1 * Years), Date(20, May, 2030)};
 
     for (const auto& d : forecastedDates) {

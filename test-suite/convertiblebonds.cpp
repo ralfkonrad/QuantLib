@@ -83,7 +83,7 @@ struct CommonVars {
         settlementDays = 3;
 
         fixingDays = 2;
-        issueDate = calendar.advance(today, fixingDays, Days);
+        issueDate = calendar.advance(today, fixingDays, BusinessDays);
         maturityDate = calendar.advance(issueDate, 10, Years);
         // reset to avoid inconsistencies as the schedule is backwards
         issueDate = calendar.advance(maturityDate, -10, Years);
@@ -418,11 +418,11 @@ BOOST_AUTO_TEST_CASE(testDividendsSpanningSettlementDate) {
         ext::make_shared<SimpleCashFlow>(vars.redemption, vars.maturityDate));
     args.issueDate = vars.issueDate;
     args.settlementDate =
-        vars.calendar.advance(vars.today, vars.settlementDays, Days);
+        vars.calendar.advance(vars.today, vars.settlementDays, BusinessDays);
     args.settlementDays = vars.settlementDays;
     args.redemption = vars.redemption;
 
-    const Date beforeSettlement = vars.calendar.advance(vars.today, 1, Days);
+    const Date beforeSettlement = vars.calendar.advance(vars.today, 1, BusinessDays);
     const Date afterSettlement = vars.calendar.advance(args.settlementDate, 1, Years);
     const Real futureAmount = 10.0;
     const DividendSchedule dividends = {
@@ -451,10 +451,10 @@ BOOST_AUTO_TEST_CASE(testDividendBetweenEvaluationAndSettlement) {
     Calendar calendar = TARGET();
     DayCounter dayCounter = Actual360();
     Natural settlementDays = 3;
-    Date settlementDate = calendar.advance(today, settlementDays, Days);
+    Date settlementDate = calendar.advance(today, settlementDays, BusinessDays);
 
     // A dividend strictly between the evaluation date and settlement date.
-    Date exDivDate = calendar.advance(today, 1, Days);
+    Date exDivDate = calendar.advance(today, 1, BusinessDays);
     QL_REQUIRE(exDivDate > today && exDivDate < settlementDate,
                "test setup: ex-div date must fall in the settlement lag");
     Real dividendAmount = 2.0;

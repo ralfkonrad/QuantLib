@@ -345,8 +345,8 @@ struct CommonVars {
         today = calendar.adjust(Date(6, September, 2013));
         Settings::instance().evaluationDate() = today;
 
-        instrumentSettlementDt = calendar.advance(today, instrumentSettlementDays, Days);
-        curveSettlementDt = calendar.advance(today, curveSettlementDays, Days);
+        instrumentSettlementDt = calendar.advance(today, instrumentSettlementDays, BusinessDays);
+        curveSettlementDt = calendar.advance(today, curveSettlementDays, BusinessDays);
 
         baseCcyIdxHandle.linkTo(flatRate(curveSettlementDt, 0.007, dayCount));
         quoteCcyIdxHandle.linkTo(flatRate(curveSettlementDt, 0.015, dayCount));
@@ -797,16 +797,16 @@ BOOST_AUTO_TEST_CASE(testMtMHelperMatchesStandaloneWithAsymmetricFxHolidays) {
     Natural settlementDays = 3;
     Natural fxResetFixingDays = 2;
     Integer paymentLag = 2;
-    Date start = legCalendar.advance(today, settlementDays, Days);
+    Date start = legCalendar.advance(today, settlementDays, BusinessDays);
     Date expectedFxFixingDate = fxCalendar.advance(
-        start, -static_cast<Integer>(fxResetFixingDays), Days);
+        start, -static_cast<Integer>(fxResetFixingDays), BusinessDays);
 
     BOOST_REQUIRE_EQUAL(start, Date(8, July, 2024));
     BOOST_REQUIRE_EQUAL(expectedFxFixingDate, today);
     // July 4th is a TARGET business day but a US holiday.  This proves that
     // the separate FX calendar, rather than the leg calendar, drives the reset.
     BOOST_REQUIRE_EQUAL(
-        legCalendar.advance(start, -static_cast<Integer>(fxResetFixingDays), Days),
+        legCalendar.advance(start, -static_cast<Integer>(fxResetFixingDays), BusinessDays),
         Date(4, July, 2024));
 
     RelinkableHandle<YieldTermStructure> eurForecast(
@@ -1242,7 +1242,7 @@ BOOST_AUTO_TEST_CASE(testConstNotionalHelperCollateralOnFixedLeg) {
 
     for (auto [tenor, q]: quotes) {
 
-        Date settlement = cal.advance(today, fixingDays, Days);
+        Date settlement = cal.advance(today, fixingDays, BusinessDays);
         Date maturity   = cal.advance(settlement, tenor, bdc, endOfMonth);
 
         Schedule fixedSched(settlement, maturity,
@@ -1339,7 +1339,7 @@ BOOST_AUTO_TEST_CASE(testConstNotionalHelperCollateralOnFloatingLeg) {
     auto floatEngine = ext::make_shared<DiscountingSwapEngine>(usdCollat);
 
     for (auto [tenor, q]: quotes) {
-        Date settlement = cal.advance(today, fixingDays, Days);
+        Date settlement = cal.advance(today, fixingDays, BusinessDays);
         Date maturity   = cal.advance(settlement, tenor, bdc, endOfMonth);
 
         Schedule fixedSched(settlement, maturity,

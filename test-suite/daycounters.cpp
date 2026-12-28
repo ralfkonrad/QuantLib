@@ -401,7 +401,7 @@ BOOST_AUTO_TEST_CASE(testActualActualWithSemiannualSchedule) {
             BOOST_ERROR("Failed to correctly use the schedule "
                         "to find the reference period for Act/Act");
         };
-        testDate = calendar.advance(testDate, 1, Days);
+        testDate = calendar.advance(testDate, 1, BusinessDays);
     }
 
     //Test long first coupon
@@ -447,7 +447,7 @@ BOOST_AUTO_TEST_CASE(testActualActualWithSemiannualSchedule) {
                         "\n expected: " << expected <<
                         " calculated: " << calculated);
         }
-        periodEndDate = calendar.advance(periodEndDate, 1, Days);
+        periodEndDate = calendar.advance(periodEndDate, 1, BusinessDays);
     }
 }
 
@@ -487,7 +487,7 @@ BOOST_AUTO_TEST_CASE(testActualActualWithAnnualSchedule){
                         << " to " << referencePeriodEnd);
         }
 
-        testDate = calendar.advance(testDate, 1, Days);
+        testDate = calendar.advance(testDate, 1, BusinessDays);
     }
 }
 
@@ -1420,8 +1420,8 @@ BOOST_AUTO_TEST_CASE(testYearFraction2DateBulk) {
 
     for (const auto& dc : dayCounters)
         for (Integer i=-360; i < 730; ++i) {
-            const Date today = Date(1, January, 2020) + Period(i, Days);
-            const Date target = today + Period(i, Days);
+            const Date today = Date(1, January, 2020) + Period(i, CalendarDays);
+            const Date target = today + Period(i, CalendarDays);
 
             const Time t = dc.yearFraction(today, target);
             const Date time2Date = yearFractionToDate(dc, today, t);
@@ -1453,7 +1453,7 @@ BOOST_AUTO_TEST_CASE(testYearFraction2DateRounding) {
             if (offset < 0.4999)
                 BOOST_CHECK_EQUAL(inv, d2);
             else
-                BOOST_CHECK_EQUAL(inv, d2 + Period(1, Days));
+                BOOST_CHECK_EQUAL(inv, d2 + Period(1, CalendarDays));
         }
     }
 }

@@ -342,7 +342,7 @@ BOOST_AUTO_TEST_CASE(testCmsSwap) {
                          swapIndex,
                          vars.iborIndex)
             .withIborSpread(spread)
-            .withForwardStart(10*Days);
+            .withForwardStart(10*CalendarDays);
 
     for (Size j=0; j<vars.yieldCurveModels.size(); ++j) {
         vars.numericalPricers[j]->setSwaptionVolatility(vars.atmVol);

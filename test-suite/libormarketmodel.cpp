@@ -65,7 +65,7 @@ ext::shared_ptr<IborIndex> makeIndex(std::vector<Date> dates, const std::vector<
     Settings::instance().evaluationDate() = todaysDate;
 
     dates[0] = index->fixingCalendar().advance(todaysDate,
-                                               index->fixingDays(), Days);
+                                               index->fixingDays(), BusinessDays);
 
     termStructure.linkTo(ext::shared_ptr<YieldTermStructure>(
                                     new ZeroCurve(dates, rates, dayCounter)));

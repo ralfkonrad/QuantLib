@@ -58,7 +58,7 @@ int main(int, char* []) {
 
         Integer settlementDays = 3;
 
-        Date todaysDate = calendar.advance(settlementDate, -settlementDays, Days);
+        Date todaysDate = calendar.advance(settlementDate, -settlementDays, BusinessDays);
         Settings::instance().evaluationDate() = todaysDate;
 
         std::cout << "Today: " << todaysDate.weekday()
@@ -248,7 +248,7 @@ int main(int, char* []) {
 
         // The start of the curve can be today's date or spot, depending on your preferences.
         // Here we're picking spot (mostly because we picked today's date for the bond curve).
-        Date spotDate = calendar.advance(todaysDate, fixingDays, Days);
+        Date spotDate = calendar.advance(todaysDate, fixingDays, BusinessDays);
         auto depoSwapTermStructure = ext::make_shared<PiecewiseYieldCurve<Discount, LogLinear>>(
                          spotDate, depoSwapInstruments,
                          termStructureDayCounter);
